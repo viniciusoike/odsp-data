@@ -14,8 +14,13 @@ Metrô-SP). The `odsp` package downloads these on demand and caches them locally
   - `tbl_pod_travel.rds` — travel tables (motive, mode, OD, time)
   - `geo_pod.rds` — zone-level tables joined to geometry (`sf`)
   - `geo_pod_travel.rds` — travel tables joined to geometry (`sf`)
+- **`data-2023`** — zone tables for the 2023 survey, ready to publish:
+  - `tbl_pod_2023.csv.gz` — zone-level aggregated tables, same schema as 2017
+  - `geo_pod_2023.rds` — zone-level tables joined to the 2023 zone geometry
+    (`sf`)
+  - Travel tables: TODO.
 
-Future survey waves will be published as additional releases.
+The `.csv.gz` files are tab-delimited in both years, despite the extension.
 
 ## Layout
 
@@ -43,12 +48,12 @@ Future survey waves will be published as additional releases.
       dictionary's `new_names`).
     - `run_2023.R` — orchestrates the 2023 build and writes
       `data/tbl_pod_2023.csv.gz` + `data/geo_pod_2023.rds`.
+    - `validate_2023.R` — checks the built zone table against the published
+      "Total RMSP" rows, the zone/district/municipality structure, the share
+      units and the 2017 schema.
   - `run.R` — orchestrates the 2017 build and writes `data/`.
-  - `manifest.R` — prints the integrity manifest to paste into `odsp`.
-
-  > The 2023 zone-table artifacts are staged and runnable but not yet published
-  > as a release; travel tables and the integrity manifest are still TODO — see
-  > below.
+  - `manifest.R` — prints the integrity manifest, by year, to paste into
+    `odsp`.
 
 ## Rebuilding (once per survey wave)
 
@@ -64,7 +69,7 @@ Future survey waves will be published as additional releases.
 4. Upload the four `data/` files to a Release (`gh release create <tag>
    <files>`); the matching survey year gets its own tag.
 
-### 2023 (in progress)
+### 2023
 
 Place the OD2023 source files under `data-raw/2023/` (not redistributed here;
 download the "Pacote de Anexos" from the survey site):
@@ -85,19 +90,26 @@ Then build the curated zone artifacts (extra packages: `officer`, `readxl`,
 Rscript build/run_2023.R
 # -> data/tbl_pod_2023.csv.gz  (527 zones x 77 cols, same schema as 2017)
 #    data/geo_pod_2023.rds     (same, joined to 2023 zone geometry)
+Rscript build/validate_2023.R
+Rscript build/manifest.R      # paste into od_data_manifest() in odsp
 ```
+
+Upload the two files to the `data-2023` Release
+(`gh release create data-2023 data/tbl_pod_2023.csv.gz data/geo_pod_2023.rds`).
+
+Shares (`share_*`) are percentages (0 to 100), as in 2017. Zones that Metrô did
+not survey (parks, airports, campuses and other low-density zones) have `NA`
+household, population and income values in 2023; the 2017 table stores `0`.
 
 **Editorial note:** 2023 income (`income_avg`/`income_pc`/`income_med`) is left
 **nominal** (2023 R$). The 2017 builder deflates income with an IPC-FIPE factor;
 there is no 2023 equivalent baked in. Pick a deflator before publishing if you
 want 2017↔2023 income comparable in real terms.
 
-Still to do before a `data-2023` release: build the **travel tables** (the 2023
-travel site tables Tab16–23 + matrices Tab24–30 do not map 1:1 onto the 2017
-microdata-derived motive/mode/od/time list — a separate editorial pass), extend
-`manifest.R` for the 2023 assets, upload `data/*_2023.*` to a `data-2023`
-Release, and teach `odsp`'s `od_available_years()` / `od_data_manifest()` about
-2023.
+Still to do: the 2023 **travel tables**. The 2023 travel site tables (Tab16–23
+and the matrices Tab24–30) do not map 1:1 onto the 2017 motive/mode/od/time
+list, so they need a separate editorial pass and a later upload to
+`data-2023`.
 
 ## Source
 

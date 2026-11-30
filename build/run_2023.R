@@ -53,8 +53,8 @@ cli::cli_alert_success(
 )
 
 # Next:
-#  - build the 2023 travel tables (see note above),
-#  - `Rscript build/manifest.R` (extend it for the 2023 assets) and paste into
-#    od_data_manifest() in odsp's R/cache.R,
-#  - upload data/*_2023.* to a `data-2023` Release,
-#  - teach odsp's od_available_years() / cache manifest about 2023.
+#  - `Rscript build/validate_2023.R` to check the artifacts,
+#  - `Rscript build/manifest.R` and paste into od_data_manifest() in odsp's
+#    R/cache.R,
+#  - upload data/*_2023.* to the `data-2023` Release,
+#  - build the 2023 travel tables (see note above).
