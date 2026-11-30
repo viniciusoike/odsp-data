@@ -210,9 +210,38 @@ check(
   )
 )
 
+# Unsurveyed zones: no household data, so every resident-based column is NA.
+# Jobs, school enrollment and trips come from other sources and are kept.
+not_surveyed <- is.na(tbl$hh)
 check(
-  all(is.na(tbl$total_car_3[is.na(tbl$fami)])),
-  "car columns are NA in zones without families"
+  sum(not_surveyed) == 35L,
+  sprintf("35 zones were not surveyed (found %d)", sum(not_surveyed))
+)
+identity_cols <- names(tbl)[1:11]
+household_cols <- setdiff(
+  names(tbl),
+  c(
+    identity_cols,
+    "jobs",
+    "jobs_density",
+    grep("_jobs_", names(tbl), value = TRUE)
+  )
+)
+not_na <- household_cols[vapply(
+  household_cols,
+  \(v) any(!is.na(tbl[[v]][not_surveyed])),
+  TRUE
+)]
+check(
+  length(not_na) == 0,
+  sprintf(
+    "household-based columns are NA in unsurveyed zones (not NA: %s)",
+    if (length(not_na) == 0) "none" else paste(not_na, collapse = ", ")
+  )
+)
+check(
+  all(!is.na(tbl$jobs[not_surveyed])),
+  "jobs are kept in unsurveyed zones"
 )
 
 # Agreement with 2017 ----------------------------------------------------------

@@ -50,6 +50,12 @@ aggregate_pod_tables_2023 <- function(tables, zones) {
       cars = private_vehicles
     ) |>
     dplyr::left_join(area, by = key) |>
+    # Zones Metrô did not survey have no households; the REV workbook still
+    # writes 0 families and 0 cars there. Make every resident-based value NA.
+    dplyr::mutate(
+      fami = dplyr::if_else(is.na(hh), NA, fami),
+      cars = dplyr::if_else(is.na(hh), NA, cars)
+    ) |>
     dplyr::mutate(
       pop_household = pop / hh,
       car_rate = cars / fami,
@@ -141,7 +147,7 @@ aggregate_pod_tables_2023 <- function(tables, zones) {
 
   ## Cars (table_07) ----
   # Metrô fills "3 ou mais" with 0 in zones it did not survey, where the other
-  # car columns are blank; those zones get NA throughout.
+  # car columns are blank; those zones (no households) get NA throughout.
   cars <- tables$table_07 |>
     rz() |>
     dplyr::select(
@@ -151,9 +157,9 @@ aggregate_pod_tables_2023 <- function(tables, zones) {
       total_car_2 = cars_2,
       total_car_3 = cars_3plus
     ) |>
-    dplyr::left_join(dplyr::select(overall, code_zone, fami), by = key) |>
-    dplyr::mutate(total_car_3 = dplyr::if_else(is.na(fami), NA, total_car_3)) |>
-    dplyr::select(-fami)
+    dplyr::left_join(dplyr::select(overall, code_zone, hh), by = key) |>
+    dplyr::mutate(total_car_3 = dplyr::if_else(is.na(hh), NA, total_car_3)) |>
+    dplyr::select(-hh)
   cars <- add_shares(
     cars,
     c("total_car_0", "total_car_1", "total_car_2", "total_car_3")

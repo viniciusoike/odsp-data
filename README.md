@@ -58,6 +58,8 @@ The `.csv.gz` files are tab-delimited in both years, despite the extension.
       "Total RMSP" rows, per-zone plausibility, agreement with 2017, the
       zone/district/municipality structure, the share units, the boundary
       geometry and the 2017 schema.
+  - `tests/` — testthat tests for the 2023 table reader
+    (`Rscript -e 'testthat::test_dir("build/tests")'`).
   - `run.R` — orchestrates the 2017 build and writes `data/`.
   - `manifest.R` — prints the integrity manifest, by year, to paste into
     `odsp`.
@@ -86,7 +88,8 @@ The 2023 build reads Metrô's **revised site package of 19/02/2025**:
 
 It replaces the package of 07/02/2025 (`Tabelas_Site_OD2023_070225.xlsx`),
 whose Tab1, Tab6 and Tab7 give wrong households, families, cars, total income
-and income per capita for 379 zones (zone 358, Cascatas, had 67,369
+and income per capita for most zones from 115 to 527: households differ in
+379, families in 414 and cars in 398 (zone 358, Cascatas, had 67,369
 households for 6,546 people). The error comes from the household and family
 expansion factors (`FE_DOM`, `FE_FAM`) of the earlier microdata
 (`Banco2023_divulgacao_310125`), which reproduce those tables exactly; the
