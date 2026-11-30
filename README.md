@@ -85,9 +85,12 @@ The 2023 build reads Metrô's **revised site package of 19/02/2025**:
 - sha256: `1844d38ad83c86cbb679f24c04e317aa49704c5009f8e5a0d0246f026f06bd9d`
 
 It replaces the package of 07/02/2025 (`Tabelas_Site_OD2023_070225.xlsx`),
-whose Tab1, Tab6 and Tab7 assign households, families, cars, total income and
-income per capita to the wrong zones in most of the region (zone 358,
-Cascatas, had 67,369 households for 6,546 people). The other site tables, the
+whose Tab1, Tab6 and Tab7 give wrong households, families, cars, total income
+and income per capita for 379 zones (zone 358, Cascatas, had 67,369
+households for 6,546 people). The error comes from the household and family
+expansion factors (`FE_DOM`, `FE_FAM`) of the earlier microdata
+(`Banco2023_divulgacao_310125`), which reproduce those tables exactly; the
+190225 microdata reproduces the revised ones. The other site tables, the
 table-list text and the shapefiles are the same in both packages.
 
 Download the zip to `data-raw/2023/` and extract it to
