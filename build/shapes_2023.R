@@ -77,6 +77,27 @@ build_shapes_2023 <- function(dir_2023 = here::here("data-raw", "2023"),
       area_ha = Area_ha_2
     )
 
+  # Take code_muni from the municipality layer: the zone shapefile codes zone
+  # 485 (Tres Nascentes, Juquitiba) as municipality 80, which does not exist.
+  muni_codes <- sf::st_drop_geometry(muni)[c("name_muni", "code_muni")]
+  zone <- zone |>
+    dplyr::select(-code_muni) |>
+    dplyr::left_join(muni_codes, by = "name_muni") |>
+    dplyr::relocate(code_muni, .before = name_muni)
+  if (anyNA(zone$code_muni)) {
+    cli::cli_abort("Some zones did not match a municipality by name.")
+  }
+
+  # Districts carry their municipality, as in the 2017 boundaries.
+  district_muni <- sf::st_drop_geometry(zone) |>
+    dplyr::distinct(code_district, code_muni, name_muni)
+  if (anyDuplicated(district_muni$code_district)) {
+    cli::cli_abort("Some districts span more than one municipality.")
+  }
+  dstr <- dstr |>
+    dplyr::left_join(district_muni, by = "code_district") |>
+    dplyr::relocate(code_muni, name_muni, .after = area_ha)
+
   ## Expanded city centre (CBD) flag ----
   centro_expandido <- sf::st_read(
     file.path(dir_cbd, "shapesMiniAnel.shp"), quiet = TRUE
@@ -111,7 +132,8 @@ build_shapes_2023 <- function(dir_2023 = here::here("data-raw", "2023"),
     5, "Norte II",
     6, "Norte I",
     7, "Leste II",
-    8, "Sul"
+    8, "Sul",
+    9, "Oeste"
   )
 
   district_regions <- district_regions |>
@@ -124,5 +146,7 @@ build_shapes_2023 <- function(dir_2023 = here::here("data-raw", "2023"),
   zone <- dplyr::left_join(zone, district_regions, by = "name_district")
   dstr <- dplyr::left_join(dstr, district_regions, by = "name_district")
 
-  list(zones = zone, districts = dstr, municipalities = muni)
+  # Name the geometry column `geom`, as in the 2017 boundaries and artifacts.
+  layers <- list(zones = zone, districts = dstr, municipalities = muni)
+  lapply(layers, \(x) sf::st_set_geometry(x, "geom"))
 }

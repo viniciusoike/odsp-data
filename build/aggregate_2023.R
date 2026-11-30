@@ -161,9 +161,11 @@ aggregate_pod_tables_2023 <- function(tables, zones) {
                              "total_jobs_sector_other"))
 
   ## Join all topics ----
+  # Shares are percentages (0-100), as import_pod_tables() makes them for 2017.
   purrr::reduce(
     list(overall, age, educ, income, incgrp, cars, jobs, jsec),
     dplyr::full_join,
     by = key
-  )
+  ) |>
+    dplyr::mutate(dplyr::across(dplyr::starts_with("share_"), \(x) x * 100))
 }
