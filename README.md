@@ -14,10 +14,14 @@ Metrô-SP). The `odsp` package downloads these on demand and caches them locally
   - `tbl_pod_travel.rds` — travel tables (motive, mode, OD, time)
   - `geo_pod.rds` — zone-level tables joined to geometry (`sf`)
   - `geo_pod_travel.rds` — travel tables joined to geometry (`sf`)
-- **`data-2023`** — zone tables for the 2023 survey, ready to publish:
+- **`data-2023`** — zone tables and boundaries for the 2023 survey, built and
+  validated but not yet uploaded:
   - `tbl_pod_2023.csv.gz` — zone-level aggregated tables, same schema as 2017
   - `geo_pod_2023.rds` — zone-level tables joined to the 2023 zone geometry
     (`sf`)
+  - `zones_2023.rds`, `districts_2023.rds`, `cities_2023.rds` — the 2023
+    boundaries (`sf`), served by odsp's `read_od_zones()`,
+    `read_od_districts()` and `read_od_municipalities()`
   - Travel tables: TODO.
 
 The `.csv.gz` files are tab-delimited in both years, despite the extension.
@@ -32,6 +36,8 @@ The `.csv.gz` files are tab-delimited in both years, despite the extension.
       of the `odsp` package so it stays a pure serving layer.
   - **2023** (from the published Excel "site tables" + Word table-list doc —
     there is no equivalent SQLite database for this wave):
+    - `sources_2023.R` — `od2023_sources()` names the input files of the
+      19/02/2025 package.
     - `dictionary_2023.R` — `build_dictionary_2023()` parses the sheet list,
       table names, per-table Excel ranges, and column dictionary into
       `dictionary_pod23`.
@@ -46,11 +52,12 @@ The `.csv.gz` files are tab-delimited in both years, despite the extension.
     - `standard_names_2023.R` — curated English column names per table, kept as
       a reference / cross-check (the same names also ship in the column
       dictionary's `new_names`).
-    - `run_2023.R` — orchestrates the 2023 build and writes
-      `data/tbl_pod_2023.csv.gz` + `data/geo_pod_2023.rds`.
+    - `run_2023.R` — orchestrates the 2023 build and writes the zone tables
+      and boundaries to `data/`.
     - `validate_2023.R` — checks the built zone table against the published
-      "Total RMSP" rows, the zone/district/municipality structure, the share
-      units and the 2017 schema.
+      "Total RMSP" rows, per-zone plausibility, agreement with 2017, the
+      zone/district/municipality structure, the share units, the boundary
+      geometry and the 2017 schema.
   - `run.R` — orchestrates the 2017 build and writes `data/`.
   - `manifest.R` — prints the integrity manifest, by year, to paste into
     `odsp`.
@@ -71,16 +78,29 @@ The `.csv.gz` files are tab-delimited in both years, despite the extension.
 
 ### 2023
 
-Place the OD2023 source files under `data-raw/2023/` (not redistributed here;
-download the "Pacote de Anexos" from the survey site):
+The 2023 build reads Metrô's **revised site package of 19/02/2025**:
+
+- File: `Site_190225_PesquisaOD2023.zip`
+- URL: <https://transparencia.metrosp.com.br/sites/default/files/Site_190225_PesquisaOD2023.zip>
+- sha256: `1844d38ad83c86cbb679f24c04e317aa49704c5009f8e5a0d0246f026f06bd9d`
+
+It replaces the package of 07/02/2025 (`Tabelas_Site_OD2023_070225.xlsx`),
+whose Tab1, Tab6 and Tab7 assign households, families, cars, total income and
+income per capita to the wrong zones in most of the region (zone 358,
+Cascatas, had 67,369 households for 6,546 people). The other site tables, the
+table-list text and the shapefiles are the same in both packages.
+
+Download the zip to `data-raw/2023/` and extract it to
+`data-raw/2023/rev_190225/` (not redistributed here). `build/sources_2023.R`
+names every input:
 
 ```
-data-raw/2023/Tabelas_Site_OD2023_070225.xlsx   # the 32 site tables
-data-raw/2023/Lista de tabelas OD2023.docx       # table-list doc
-data-raw/2023/pod_variable_name.xlsx             # column dictionary ("OD 2023" sheet)
-data-raw/2023/Shape/{Zonas,Distritos_..._region,Municipios}_2023.{shp,...}
-data-raw/shapesMiniAnel/                          # shared CBD boundary
-data-raw/district_regions.csv                     # shared district→region lookup
+data-raw/2023/rev_190225/Tabelas_Site_OD2023_REV_190225.xlsx  # the 32 site tables
+data-raw/2023/rev_190225/Lista de tabelas OD2023-190225.docx   # table-list doc
+data-raw/2023/rev_190225/002_Site Metro Mapas_190225/Shape/    # zone, district, municipality shapefiles
+data-raw/2023/pod_variable_name.xlsx                           # column dictionary ("OD 2023" sheet)
+data-raw/shapesMiniAnel/                                       # shared CBD boundary
+data-raw/district_regions.csv                                  # shared district→region lookup
 ```
 
 Then build the curated zone artifacts (extra packages: `officer`, `readxl`,
@@ -90,21 +110,36 @@ Then build the curated zone artifacts (extra packages: `officer`, `readxl`,
 Rscript build/run_2023.R
 # -> data/tbl_pod_2023.csv.gz  (527 zones x 77 cols, same schema as 2017)
 #    data/geo_pod_2023.rds     (same, joined to 2023 zone geometry)
+#    data/{zones,districts,cities}_2023.rds
 Rscript build/validate_2023.R
 Rscript build/manifest.R      # paste into od_data_manifest() in odsp
 ```
 
-Upload the two files to the `data-2023` Release
-(`gh release create data-2023 data/tbl_pod_2023.csv.gz data/geo_pod_2023.rds`).
+`validate_2023.R` also checks each surveyed zone: people per household between
+1.5 and 5, families per household between 1 and 1.3, per-capita income below
+mean family income, and rank agreement of population, households, cars and
+income with the 2017 zone of the same name. The 070225 workbook fails these
+checks; to see it, build it to another folder and validate that folder:
+
+```sh
+Rscript build/run_2023.R data-raw/2023/Tabelas_Site_OD2023_070225.xlsx /tmp/od2023_070225
+Rscript build/validate_2023.R /tmp/od2023_070225 data-raw/2023/Tabelas_Site_OD2023_070225.xlsx
+```
+
+Upload the five `data/*_2023.*` files to the `data-2023` Release
+(`gh release create data-2023 data/*_2023.*`).
+
+Boundaries are repaired on the sphere (s2) and cast to MULTIPOLYGON; code
+columns are numeric, as in 2017.
 
 Shares (`share_*`) are percentages (0 to 100), as in 2017. Zones that Metrô did
 not survey (parks, airports, campuses and other low-density zones) have `NA`
 household, population and income values in 2023; the 2017 table stores `0`.
 
 **Editorial note:** 2023 income (`income_avg`/`income_pc`/`income_med`) is left
-**nominal** (2023 R$). The 2017 builder deflates income with an IPC-FIPE factor;
-there is no 2023 equivalent baked in. Pick a deflator before publishing if you
-want 2017↔2023 income comparable in real terms.
+**nominal**, in reais of October 2023. The 2017 builder multiplies income by an
+IPC-FIPE factor of 1.1609; there is no 2023 equivalent baked in. Pick a
+deflator before comparing 2017 and 2023 income in real terms.
 
 Still to do: the 2023 **travel tables**. The 2023 travel site tables (Tab16–23
 and the matrices Tab24–30) do not map 1:1 onto the 2017 motive/mode/od/time

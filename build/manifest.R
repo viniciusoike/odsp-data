@@ -15,7 +15,10 @@ files <- list(
   ),
   `2023` = c(
     "geo_pod_2023.rds",
-    "tbl_pod_2023.csv.gz"
+    "tbl_pod_2023.csv.gz",
+    "zones_2023.rds",
+    "districts_2023.rds",
+    "cities_2023.rds"
   )
 )
 

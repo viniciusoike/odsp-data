@@ -6,15 +6,39 @@
 #
 # Source this file, then call `build_pod_tables_2023()`.
 
+source(here::here("build", "sources_2023.R"))
 source(here::here("build", "dictionary_2023.R"))
 
 # Cleaners ---------------------------------------------------------------------
+
+#' Parse a site-table value column as numeric
+#'
+#' Metrô marks cells it did not survey with "-". Those become `NA`; any other
+#' non-numeric cell aborts, so a shifted range or a changed layout cannot turn
+#' text into silent `NA`s.
+#' @keywords internal
+#' @noRd
+parse_pod_number <- function(x, column, sheet) {
+  if (is.numeric(x)) {
+    return(x)
+  }
+  x <- trimws(as.character(x))
+  x[x == "-"] <- NA
+  out <- suppressWarnings(as.numeric(x))
+  bad <- unique(x[!is.na(x) & is.na(out)])
+  if (length(bad) > 0) {
+    cli::cli_abort(
+      "Sheet {.val {sheet}}, column {.field {column}} has non-numeric cells: {.val {bad}}."
+    )
+  }
+  out
+}
 
 #' Basic cleaning of a POD table: coerce zone IDs and value columns to numeric,
 #' drop fully-empty rows.
 #' @keywords internal
 #' @noRd
-pod_clean_table_basic <- function(tbl) {
+pod_clean_table_basic <- function(tbl, sheet = "") {
 
   # All possible zone-ID column names across the OD2023 tables. Trip tables and
   # matrices key on origin/destination variants; missing any here would filter
@@ -40,7 +64,7 @@ pod_clean_table_basic <- function(tbl) {
     dplyr::mutate(
       dplyr::across(
         !dplyr::any_of(id_variables),
-        \(x) suppressWarnings(as.numeric(x))
+        \(x) parse_pod_number(x, dplyr::cur_column(), sheet)
       )
     )
 }
@@ -79,11 +103,12 @@ pod_read_table <- function(path, sheet, dict, range_data = NULL,
   table_info <- dict |> dplyr::filter(name_excel_file == sheet)
 
   # Travel matrices are wide origin x destination grids; name them positionally.
-  # tab29 is missing destination zone 347 in the source file.
-  travel_sheets <- c("Tab24", "tab25", "tab26", "tab27", "tab28", "tab29", "tab30")
+  # Tab29 is missing destination zone 347 in the source file. The 070225
+  # workbook names Tab25-Tab30 in lower case; the REV workbook does not.
+  travel_sheets <- paste0("tab", 24:30)
 
-  if (sheet %in% travel_sheets) {
-    if (sheet == "tab29") {
+  if (tolower(sheet) %in% travel_sheets) {
+    if (tolower(sheet) == "tab29") {
       col_names <- c("zone_id_origin", paste0("zone_dest_", c(1:346, 348:527)), "total")
     } else {
       col_names <- c("zone_id_origin", paste0("zone_dest_", 1:527), "total")
@@ -110,12 +135,8 @@ pod_read_table <- function(path, sheet, dict, range_data = NULL,
     }
   )
 
-  pod <- tryCatch(
-    suppressWarnings(pod_clean_table_basic(pod)),
-    error = function(e) {
-      cli::cli_abort(c("Error cleaning table:", "x" = e$message))
-    }
-  )
+  # Zone-ID coercion warns on the trailing note rows, which are then dropped.
+  pod <- suppressWarnings(pod_clean_table_basic(pod, sheet))
 
   attr(pod, "sheet_name") <- sheet
   attr(pod, "language") <- colnames
@@ -168,16 +189,16 @@ show_pod_columns <- function(sheet, dict, language = c("en", "pt", "original")) 
 
 #' Build all OD2023 site tables
 #'
-#' @param dir_2023 Directory holding the 2023 source files.
+#' @param sources Source paths from `od2023_sources()`.
 #' @param colnames Column-name language passed to `pod_read_table()`.
 #' @return A named list of tibbles (`table_01`, `table_02`, ... `table_23a`).
 #' @keywords internal
 #' @noRd
-build_pod_tables_2023 <- function(dir_2023 = here::here("data-raw", "2023"),
+build_pod_tables_2023 <- function(sources = od2023_sources(),
                                   colnames = "en") {
 
-  dict <- build_dictionary_2023(dir_2023)
-  path_xlsx <- file.path(dir_2023, "Tabelas_Site_OD2023_070225.xlsx")
+  dict <- build_dictionary_2023(sources)
+  path_xlsx <- sources$workbook
 
   tables <- purrr::map2(
     dict$name_excel_file,

@@ -37,17 +37,16 @@ norm_tbl_id <- function(x) {
 
 #' Build the OD2023 table dictionary
 #'
-#' @param dir_2023 Directory holding the 2023 source files (defaults to
-#'   `data-raw/2023`).
+#' @param sources Source paths from `od2023_sources()`.
 #' @return A tibble with one row per table: Excel sheet name, full/short names,
 #'   header and data ranges, and a nested `colnames` column (original/en/pt).
 #' @keywords internal
 #' @noRd
-build_dictionary_2023 <- function(dir_2023 = here::here("data-raw", "2023")) {
+build_dictionary_2023 <- function(sources = od2023_sources()) {
 
-  path_xlsx <- file.path(dir_2023, "Tabelas_Site_OD2023_070225.xlsx")
-  path_doc  <- file.path(dir_2023, "Lista de tabelas OD2023.docx")
-  path_vars <- file.path(dir_2023, "pod_variable_name.xlsx")
+  path_xlsx <- sources$workbook
+  path_doc  <- sources$table_list
+  path_vars <- sources$variables
 
   ## Table names from the Word doc ----
 
@@ -116,11 +115,12 @@ build_dictionary_2023 <- function(dir_2023 = here::here("data-raw", "2023")) {
 
   tab_variables <- readxl::read_excel(path_vars, sheet = "OD 2023", skip = 1)
   tab_variables <- tab_variables |>
-    dplyr::transmute(
+    dplyr::mutate(
       tbl_join = norm_tbl_id(.data[["Table"]]),
       colname_original = .data[["Original Column Name"]],
       colname_en = .data[["new_names"]],
-      colname_pt = .data[["Simplified Column Name"]]
+      colname_pt = .data[["Simplified Column Name"]],
+      .keep = "none"
     ) |>
     tidyr::nest(colnames = c(colname_original, colname_en, colname_pt))
 
