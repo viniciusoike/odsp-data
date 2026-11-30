@@ -1,0 +1,7 @@
+.DS_Store
+.Rproj.user
+.Rhistory
+.RData
+
+# Raw survey inputs are placed here locally for a rebuild; not redistributed.
+data-raw/
