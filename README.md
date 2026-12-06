@@ -84,7 +84,7 @@ folder.
    folder (not redistributed here). The build opens it read-only.
 2. From the repo root: `Rscript build/run.R` (needs `odsp` installed plus the
    build packages: DBI, RSQLite, dplyr, tidyr, purrr, stringr, janitor, sf,
-   readr, vroom).
+   readr, vroom, here, cli).
 3. `Rscript build/manifest.R` and paste the output into `od_data_manifest()` in
    `odsp`'s `R/cache.R` — the md5s must match these files.
 4. Upload the four `data/` files to a Release (`gh release create <tag>
@@ -140,7 +140,7 @@ income with the 2017 zone of the same name. The 070225 workbook fails these
 checks; to see it, build it to another folder and validate that folder:
 
 ```sh
-RAW="$DATA_ROOT/odsp/raw"
+RAW="$(Rscript -e 'source("build/raw_dir.R"); cat(odsp_raw_dir())')"
 Rscript build/run_2023.R "$RAW/2023/Tabelas_Site_OD2023_070225.xlsx" /tmp/od2023_070225
 Rscript build/validate_2023.R /tmp/od2023_070225 "$RAW/2023/Tabelas_Site_OD2023_070225.xlsx"
 ```
