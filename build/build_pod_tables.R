@@ -1,19 +1,4 @@
-#' Connect to the POD database
-#'
-#' Should be used together with the `pod_table_*` functions.
-#'
-#' @return A `SQLiteConnection` with the POD database
-#' @keywords internal
-#' @noRd
-connect_pod_db <- function() {
-
-  # Create a connection with the database
-  DBI::dbConnect(
-    RSQLite::SQLite(),
-    dbname = file.path("data-raw", "DB_ORIGEM_DESTINO_SP")
-  )
-
-}
+source(here::here("build", "raw_dir.R"))
 
 #' Replicate the POD tables
 #'
@@ -73,8 +58,7 @@ import_pod_tables <- function(cached = TRUE, geo = FALSE, tables = "all",
   }
 
   # Create a connection with the database
-  arquivo_db <- "data-raw/DB_ORIGEM_DESTINO_SP"
-  con <- DBI::dbConnect(RSQLite::SQLite(), dbname = arquivo_db)
+  con <- connect_pod_db()
   on.exit(DBI::dbDisconnect(con), add = TRUE)
 
   # Get all POD tables
