@@ -2,10 +2,10 @@
 # Run from the odsp-data repo root:  Rscript build/run.R
 #
 # Requires:
-#   - the raw SQLite database at data-raw/DB_ORIGEM_DESTINO_SP (not in this repo)
+#   - the raw SQLite database DB_ORIGEM_DESTINO_SP under odsp_raw_dir() (not in this repo)
 #   - the odsp package installed (provides the bundled zones/cities/districts sf)
 #   - build packages: DBI, RSQLite, dplyr, tidyr, purrr, stringr, janitor, sf,
-#     readr, vroom
+#     readr, vroom, here, cli
 library(odsp)
 library(vroom)
 

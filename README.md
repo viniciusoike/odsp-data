@@ -30,9 +30,11 @@ The `.csv.gz` files are tab-delimited in both years, despite the extension.
 
 - `data/` — the built artifacts (also published as the Release assets above).
 - `build/` — the pipeline that produces them. Two waves, two sources:
+  - `raw_dir.R` — `odsp_raw_dir()` locates the raw inputs and
+    `connect_pod_db()` opens the 2017 database read-only.
   - **2017** (from the raw SQLite database):
     - `build_pod_tables.R`, `build_pod_travel_table.R` — the table builders
-      (`import_pod_*`, `pod_table_*`, `connect_pod_db`). These were relocated out
+      (`import_pod_*`, `pod_table_*`). These were relocated out
       of the `odsp` package so it stays a pure serving layer.
   - **2023** (from the published Excel "site tables" + Word table-list doc —
     there is no equivalent SQLite database for this wave):
@@ -58,7 +60,8 @@ The `.csv.gz` files are tab-delimited in both years, despite the extension.
       "Total RMSP" rows, per-zone plausibility, agreement with 2017, the
       zone/district/municipality structure, the share units, the boundary
       geometry and the 2017 schema.
-  - `tests/` — testthat tests for the 2023 table reader
+  - `tests/` — testthat tests for the 2023 table reader and the raw-input
+    location
     (`Rscript -e 'testthat::test_dir("build/tests")'`).
   - `run.R` — orchestrates the 2017 build and writes `data/`.
   - `manifest.R` — prints the integrity manifest, by year, to paste into
@@ -66,13 +69,22 @@ The `.csv.gz` files are tab-delimited in both years, despite the extension.
 
 ## Rebuilding (once per survey wave)
 
+### Raw inputs
+
+The build reads raw inputs from `$DATA_ROOT/odsp/raw/`. Set `DATA_ROOT` in
+`~/.Renviron`, for example `DATA_ROOT="/Volumes/T7 Touch/bases-de-dados"`.
+When `DATA_ROOT` is unset, the build reads from `data-raw/` instead. When it is
+set but the folder is missing, for example because the drive is unplugged, the
+build stops with an error. The paths below are relative to that raw-input
+folder.
+
 ### 2017
 
-1. Place the raw SQLite database at `data-raw/DB_ORIGEM_DESTINO_SP` (not
-   redistributed here).
+1. Place the raw SQLite database at `DB_ORIGEM_DESTINO_SP` in the raw-input
+   folder (not redistributed here). The build opens it read-only.
 2. From the repo root: `Rscript build/run.R` (needs `odsp` installed plus the
    build packages: DBI, RSQLite, dplyr, tidyr, purrr, stringr, janitor, sf,
-   readr, vroom).
+   readr, vroom, here, cli).
 3. `Rscript build/manifest.R` and paste the output into `od_data_manifest()` in
    `odsp`'s `R/cache.R` — the md5s must match these files.
 4. Upload the four `data/` files to a Release (`gh release create <tag>
@@ -96,17 +108,17 @@ expansion factors (`FE_DOM`, `FE_FAM`) of the earlier microdata
 190225 microdata reproduces the revised ones. The other site tables, the
 table-list text and the shapefiles are the same in both packages.
 
-Download the zip to `data-raw/2023/` and extract it to
-`data-raw/2023/rev_190225/` (not redistributed here). `build/sources_2023.R`
+Download the zip to `2023/` in the raw-input folder and extract it to
+`2023/rev_190225/` (not redistributed here). `build/sources_2023.R`
 names every input:
 
 ```
-data-raw/2023/rev_190225/Tabelas_Site_OD2023_REV_190225.xlsx  # the 32 site tables
-data-raw/2023/rev_190225/Lista de tabelas OD2023-190225.docx   # table-list doc
-data-raw/2023/rev_190225/002_Site Metro Mapas_190225/Shape/    # zone, district, municipality shapefiles
-data-raw/2023/pod_variable_name.xlsx                           # column dictionary ("OD 2023" sheet)
-data-raw/shapesMiniAnel/                                       # shared CBD boundary
-data-raw/district_regions.csv                                  # shared district→region lookup
+2023/rev_190225/Tabelas_Site_OD2023_REV_190225.xlsx  # the 32 site tables
+2023/rev_190225/Lista de tabelas OD2023-190225.docx   # table-list doc
+2023/rev_190225/002_Site Metro Mapas_190225/Shape/    # zone, district, municipality shapefiles
+2023/pod_variable_name.xlsx                           # column dictionary ("OD 2023" sheet)
+shapesMiniAnel/                                       # shared CBD boundary
+district_regions.csv                                  # shared district→region lookup
 ```
 
 Then build the curated zone artifacts (extra packages: `officer`, `readxl`,
@@ -128,8 +140,9 @@ income with the 2017 zone of the same name. The 070225 workbook fails these
 checks; to see it, build it to another folder and validate that folder:
 
 ```sh
-Rscript build/run_2023.R data-raw/2023/Tabelas_Site_OD2023_070225.xlsx /tmp/od2023_070225
-Rscript build/validate_2023.R /tmp/od2023_070225 data-raw/2023/Tabelas_Site_OD2023_070225.xlsx
+RAW="$(Rscript -e 'source("build/raw_dir.R"); cat(odsp_raw_dir())')"
+Rscript build/run_2023.R "$RAW/2023/Tabelas_Site_OD2023_070225.xlsx" /tmp/od2023_070225
+Rscript build/validate_2023.R /tmp/od2023_070225 "$RAW/2023/Tabelas_Site_OD2023_070225.xlsx"
 ```
 
 Upload the five `data/*_2023.*` files to the `data-2023` Release

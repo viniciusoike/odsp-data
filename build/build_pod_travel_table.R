@@ -1,3 +1,5 @@
+source(here::here("build", "raw_dir.R"))
+
 #' Import POD travel tables
 #'
 #' @inheritParams import_pod_tables
@@ -41,8 +43,7 @@ import_pod_travel_tables <- function(cached = TRUE, geo = FALSE, tables = "all",
   )
 
   # Create a connection with the database
-  arquivo_db <- "data-raw/DB_ORIGEM_DESTINO_SP"
-  con <- DBI::dbConnect(RSQLite::SQLite(), dbname = arquivo_db)
+  con <- connect_pod_db()
   on.exit(DBI::dbDisconnect(con), add = TRUE)
 
   name_tables <- paste0("travel_", name_tables)
