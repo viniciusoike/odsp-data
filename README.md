@@ -14,8 +14,7 @@ Metrô-SP). The `odsp` package downloads these on demand and caches them locally
   - `tbl_pod_travel.rds` — travel tables (motive, mode, OD, time)
   - `geo_pod.rds` — zone-level tables joined to geometry (`sf`)
   - `geo_pod_travel.rds` — travel tables joined to geometry (`sf`)
-- **`data-2023`** — zone tables and boundaries for the 2023 survey, built and
-  validated but not yet uploaded:
+- **`data-2023`** — zone tables and boundaries for the 2023 survey:
   - `tbl_pod_2023.csv.gz` — zone-level aggregated tables, same schema as 2017
   - `geo_pod_2023.rds` — zone-level tables joined to the 2023 zone geometry
     (`sf`)
