@@ -18,10 +18,11 @@
 # than data/, so a build can be compared without overwriting the artifacts.
 #
 # Requires the build packages: readxl, officer, janitor, dplyr, tidyr, purrr,
-# stringr, stringi, tibble, here, cli, sf, readr, vroom, rlang.
+# stringr, stringi, tibble, here, cli, sf, readr, vroom, rlang, haven.
 #
-# The travel tables come from Tab20 (time), Tab21 (mode), Tab23 (motive) and
-# Tab30 (OD matrix); see build/build_pod_travel_tables_2023.R.
+# The travel tables come from Tab21 (mode), Tab23 (motive), Tab30 (OD matrix)
+# and the trip microdata (travel time); see build_pod_travel_tables_2023.R.
+# Requires haven to read the microdata.
 
 `%||%` <- rlang::`%||%`
 
@@ -47,7 +48,7 @@ shapes <- build_shapes_2023(sources)
 zones <- shapes$zones
 
 curated <- aggregate_pod_tables_2023(tables, zones)
-travel <- build_pod_travel_tables_2023(tables)
+travel <- build_pod_travel_tables_2023(tables, read_trips(sources$microdata))
 geo_travel <- geo_pod_travel_2023(travel, zones)
 
 # Join to zone identity/geometry -------------------------------------------

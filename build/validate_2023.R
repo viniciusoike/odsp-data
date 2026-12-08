@@ -11,8 +11,9 @@
 # with 2017 for zones of the same name, the zone -> district -> municipality
 # structure, the share units, the boundary geometry, and the schema against
 # the 2017 artifact. Checks the travel tables against the Total RMSP rows of
-# Tab21 and Tab23 and the margins of the Tab30 OD matrix, and prints their mode
-# and motive shares next to 2017's. Reports every failed check, then aborts if
+# Tab21 and Tab23 and the margins of the Tab30 OD matrix, checks that travel
+# times are labelled by trip type correctly, and prints mode and motive shares
+# next to 2017's. Reports every failed check, then aborts if
 # any failed.
 
 # Setup ------------------------------------------------------------------------
@@ -463,7 +464,12 @@ check(
 # Tab30 margins: the Total column (trips produced) and Total row (attracted).
 tab30 <- suppressMessages(readxl::read_excel(
   sources$workbook,
-  sheet = "Tab30",
+  sheet = grep(
+    "^tab30$",
+    readxl::excel_sheets(sources$workbook),
+    ignore.case = TRUE,
+    value = TRUE
+  ),
   col_names = FALSE,
   col_types = "text",
   .name_repair = "minimal"
@@ -502,17 +508,19 @@ check(
   "trips attracted by mode and by motive match the OD column sums per zone"
 )
 
-no_time <- unique(time$code_zone[is.na(time$travel_time)])
+check(!anyNA(time$travel_time), "travel time has no NA")
 check(
-  setequal(no_time, tbl$code_zone[is.na(tbl$hh)]),
-  sprintf(
-    "travel time is NA only in the unsurveyed zones (%d)",
-    length(no_time)
-  )
-)
-check(
-  all(time$travel_time >= 0 & time$travel_time <= 240, na.rm = TRUE),
+  all(time$travel_time >= 0 & time$travel_time <= 240),
   "travel times are between 0 and 240 minutes"
+)
+# Metrô's Tab20 swaps the walking and bicycle headers. Walking trips are
+# shorter and found in more zones, so a swap shows up here.
+walk <- time$travel_time[time$transport_mode == "A pé"]
+bike <- time$travel_time[time$transport_mode == "Bicicleta"]
+check(
+  sum(walk == 0) < sum(bike == 0) &&
+    stats::median(walk[walk > 0]) < stats::median(bike[bike > 0]),
+  "walking trips are shorter and in more zones than bicycle trips"
 )
 
 ## Geometry ----

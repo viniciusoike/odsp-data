@@ -52,9 +52,9 @@ The `.csv.gz` files are tab-delimited in both years, despite the extension.
       up into the **same 77-column curated schema as the 2017 `tbl_pod`**, so
       `read_od_table(year = 2023)` matches 2017 column-for-column.
     - `build_pod_travel_tables_2023.R` — `build_pod_travel_tables_2023()`
-      shapes Tab20 (travel time), Tab21 (mode), Tab23 (motive) and Tab30 (OD
-      matrix) into the 2017 travel tables, with the 2017 mode and motive
-      groups.
+      shapes Tab21 (mode), Tab23 (motive), Tab30 (OD matrix) and the trip
+      microdata (travel time) into the 2017 travel tables, with the 2017 mode
+      and motive groups.
     - `shapes_2023.R` — `build_shapes_2023()` builds the 2023 zone/district/
       municipality `sf` boundaries (CBD flag + São Paulo region join).
     - `standard_names_2023.R` — curated English column names per table, kept as
@@ -169,13 +169,18 @@ IPC-FIPE factor of 1.1609; there is no 2023 equivalent baked in. Pick a
 deflator before comparing 2017 and 2023 income in real terms.
 
 The 2023 **travel tables** follow the 2017 structure: trips attracted by
-motive (Tab23) and by main mode (Tab21) per destination zone, the total OD
-matrix (Tab30), and mean travel time by trip type per origin zone (Tab20).
-Motive categories are the 2017 ones. Two modes carry Metrô's new wording and
-join their 2017 group: "Táxi não convencional/app" (Táxi) and "Passageiro de
-moto/mototáxi" (Moto). Zones that Metrô marks "-" in Tab21 and Tab23 attract
-no trips and store `0`, as in 2017. Travel time is `NA` in the 35 unsurveyed
-zones; the 2017 table has no gaps. As in 2017, only `travel_time` carries
+motive (Tab23) and by main mode (Tab21) per destination zone, and the total OD
+matrix (Tab30). Motive and mode categories use the 2017 labels, so Metrô's
+"Táxi não convencional/app" is stored as "Táxi não convencional" and
+"Passageiro de moto e de mototáxi" as "Passageiro de moto". Zones that Metrô
+marks "-" in Tab21 and Tab23 attract no trips and store `0`, as in 2017.
+
+Travel time is the trip-weighted mean duration (`duracao`, weight `fe_via`) by
+origin zone and trip type, computed from the 2023 microdata
+(`Banco2023_divulgacao_190225.sav`). The same computation reproduces the
+published 2017 table exactly. Metrô's Tab20 is not used: it is by zone of
+residence, and its "A pé" and "Bicicleta" headers are swapped. A zone with no
+trips of a type stores `0`, as in 2017. As in 2017, only `travel_time` carries
 geometry in `geo_pod_travel_2023.rds`.
 
 ## Source

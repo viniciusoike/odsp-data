@@ -13,8 +13,7 @@ target_geo <- readr::read_rds(here::here("data", "geo_pod_travel.rds"))
 
 # Fixture ----------------------------------------------------------------------
 # Three zones. Zone 3 attracts no trips: Metrô writes "-" in Tab21 and Tab23,
-# so the reader drops its Tab21 row and leaves NA in Tab23. Its residents make
-# no trips either, so Tab20 has no travel time.
+# so the reader drops its Tab21 row and leaves NA in Tab23.
 
 mode_cols <- c(
   "mode_subway",
@@ -67,13 +66,6 @@ fixture_tables <- function() {
   t23[2, "purpose_shopping"] <- attracted[2] - 9
   t23[3, ] <- NA
   list(
-    table_20 = tibble::tibble(
-      zone_id_origin = c(1, 2, 3),
-      avg_time_public = c(40, 50, NA),
-      avg_time_private = c(20, 25, NA),
-      avg_time_walking = c(10, 12, NA),
-      avg_time_bicycle = c(15, 18, NA)
-    ),
     table_21 = tibble::tibble(
       zone_id_destination = c(1, 2),
       t21,
@@ -91,6 +83,18 @@ fixture_tables <- function() {
       zone_dest_3 = od[, 3],
       total = rowSums(od)
     )
+  )
+}
+
+# Trips by origin zone. Zone 1: two transit trips (30 min, weight 1; 60 min,
+# weight 3), one car, one walk, no bicycle. Zone 2: one bicycle trip. Zone 3:
+# no trips. People without trips carry a zero or NA trip weight.
+fixture_trips <- function() {
+  tibble::tibble(
+    zona_o = c(1, 1, 1, 1, 2, 2, NA),
+    tipvg = c(1, 1, 2, 3, 4, NA, NA),
+    duracao = c(30, 60, 20, 10, 18, NA, NA),
+    fe_via = c(1, 3, 2, 2, 5, 0, NA)
   )
 }
 
@@ -138,7 +142,7 @@ leaf_rows <- function(x) {
 
 # Fixture tests ----------------------------------------------------------------
 
-travel <- build_pod_travel_tables_2023(fixture_tables())
+travel <- build_pod_travel_tables_2023(fixture_tables(), fixture_trips())
 
 test_that("the list, tables, columns and types match the 2017 artifact", {
   expect_identical(leaf_classes(travel), leaf_classes(target))
@@ -169,9 +173,6 @@ test_that("a zone Metrô marks '-' attracts zero trips", {
   ]
   expect_equal(sum(mode3$ntravel), 0)
   expect_equal(sum(motive3$ntravel), 0)
-  expect_true(all(is.na(travel$travel_time$travel_time[
-    travel$travel_time$code_zone == 3
-  ])))
 })
 
 test_that("attracted trips add up to the OD matrix columns", {
@@ -200,40 +201,51 @@ test_that("motive categories and groups equal 2017's", {
   )
 })
 
-test_that("modes reuse the 2017 groups; renamed 2023 modes join their 2017 group", {
+test_that("modes and their groups equal 2017's", {
   key <- c(
     "transport_mode",
     "transport_mode_group",
     "transport_type",
     "transport_active"
   )
-  modes <- unique(travel$travel_mode$mode[key])
-  modes_2017 <- unique(target$travel_mode$mode[key])
-  shared <- modes[modes$transport_mode %in% modes_2017$transport_mode, ]
-  expect_equal(nrow(shared), 12)
   expect_identical(
-    shared,
-    modes_2017[modes_2017$transport_mode %in% shared$transport_mode, ]
+    unique(travel$travel_mode$mode[key]),
+    unique(target$travel_mode$mode[key])
   )
-  renamed <- modes[!modes$transport_mode %in% modes_2017$transport_mode, ]
-  expect_identical(renamed$transport_mode_group, c("Táxi", "Moto"))
-  expect_identical(unique(renamed$transport_type), "Individual")
-  expect_identical(unique(renamed$transport_active), "Passivo")
   expect_setequal(
     travel$travel_mode$mode_grouped$cat,
     unique(target$travel_mode$mode_grouped$cat)
   )
 })
 
-test_that("travel times keep the 2017 trip types", {
+test_that("travel time is the trip-weighted mean duration by origin zone", {
+  time <- travel$travel_time
   expect_identical(
-    unique(travel$travel_time$transport_mode),
+    unique(time$transport_mode),
     unique(target$travel_time$transport_mode)
   )
-  expect_equal(
-    travel$travel_time$travel_time[travel$travel_time$code_zone == 1],
-    c(40, 20, 10, 15)
+  expect_equal(nrow(time), 3 * 4)
+  # Coletivo, Individual, A pé, Bicicleta; no trips of a type -> 0, as in 2017.
+  expect_equal(time$travel_time[time$code_zone == 1], c(52.5, 20, 10, 0))
+  expect_equal(time$travel_time[time$code_zone == 2], c(0, 0, 0, 18))
+  expect_equal(time$travel_time[time$code_zone == 3], c(0, 0, 0, 0))
+})
+
+test_that("read_trips aborts when the trip-type labels change", {
+  sav <- withr::local_tempfile(fileext = ".sav")
+  haven::write_sav(
+    data.frame(
+      ZONA_O = 1,
+      TIPVG = haven::labelled(
+        1,
+        c(Coletivo = 1, Individual = 2, Bicicleta = 3, "A pé" = 4)
+      ),
+      DURACAO = 10,
+      Fe_via = 1
+    ),
+    sav
   )
+  expect_error(read_trips(sav), "trip-type labels")
 })
 
 test_that("the geo artifact joins zone geometry like 2017's", {
@@ -258,8 +270,13 @@ test_that("the 2023 workbook builds 527-zone tables in the 2017 schema", {
   )
   skip_if_not(file.exists(workbook), "the 2023 workbook is not available")
 
+  sources <- od2023_sources()
+  skip_if_not(
+    file.exists(sources$microdata),
+    "the 2023 microdata is not available"
+  )
   tables <- suppressMessages(read_travel_tables_2023())
-  real <- build_pod_travel_tables_2023(tables)
+  real <- build_pod_travel_tables_2023(tables, read_trips(sources$microdata))
 
   expect_identical(leaf_classes(real), leaf_classes(target))
   expect_equal(length(unique(real$travel_mode$mode$code_zone)), 527)
@@ -272,4 +289,16 @@ test_that("the 2023 workbook builds 527-zone tables in the 2017 schema", {
   expect_equal(sum(real$travel_mode$mode$ntravel), grand_total)
   expect_equal(sum(real$travel_motive$motive$ntravel), grand_total)
   expect_equal(sum(real$travel_od$origin_destination$ntravel), grand_total)
+  expect_false(anyNA(real$travel_time))
+})
+
+test_that("the same method reproduces the published 2017 travel times", {
+  skip_if(Sys.getenv("DATA_ROOT") == "", "DATA_ROOT is not set")
+  sav <- file.path(
+    Sys.getenv("DATA_ROOT"),
+    "odsp/raw/metro/od_2017/Banco de Dados-OD2017/OD_2017_v1.sav"
+  )
+  skip_if_not(file.exists(sav), "the 2017 microdata is not available")
+  time <- travel_time_by_origin(read_trips(sav), zones = 1:517)
+  expect_equal(time, target$travel_time, tolerance = 1e-9)
 })
