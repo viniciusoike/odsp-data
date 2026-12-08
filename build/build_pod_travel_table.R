@@ -100,6 +100,14 @@ pod_table_travel_motive <- function(con) {
     dplyr::rename(dplyr::all_of(new_names)) |>
     dplyr::collect()
 
+  travel_motive_tables(tbl_motive)
+
+}
+
+# Shape trips attracted by motive (`code_zone`, `motive`, `value`) into the
+# motive tables. Shared by the 2017 and 2023 builds.
+travel_motive_tables <- function(tbl_motive) {
+
   df_cat <- tibble::tibble(
     motive = unique(tbl_motive$motive)
   )
@@ -182,9 +190,28 @@ pod_table_travel_mode <- function(con, grouped = FALSE) {
     dplyr::rename(dplyr::all_of(new_names)) |>
     dplyr::mutate(value = as.numeric(.data$value))
 
+  out <- travel_mode_tables(tbl_mode)
+
+  if (grouped) {
+    out <- travel_mode_grouped(out)
+  }
+
+  return(out)
+
+}
+
+# Shape trips attracted by main mode (`code_zone`, `mode`, `value`) into the
+# mode tables. Shared by the 2017 and 2023 builds.
+travel_mode_tables <- function(tbl_mode) {
+
   df_cat <- tibble::tibble(
     mode = unique(tbl_mode$mode),
-    group = c(rep("Coletivo", 5), rep("Individual", 8), "Outros")
+    group = dplyr::case_when(
+      mode == "Outros" ~ "Outros",
+      stringr::str_detect(mode, "Metrô|Trem|Ônibus|fretado|escolar") ~
+        "Coletivo",
+      .default = "Individual"
+    )
   )
 
   x <- c("Metr\u00f4", "Trem", "\u00d4nibus", "autom\u00f3vel", "T\u00e1xi", "moto", "Bicicleta", "A p\u00e9")
@@ -252,15 +279,21 @@ pod_table_travel_mode <- function(con, grouped = FALSE) {
         "ntravel")
     ))
 
-  out <- list(
+  list(
     mode = tbl_mode,
     mode_pt = tbl_mode_pt,
     mode_grouped = tbl_mode_grouped
     )
 
-  if (grouped) {
+}
 
-    tbl_mode_grouped <- tbl_mode_grouped |>
+# One wide row per zone: mode totals and shares, public transport, active.
+travel_mode_grouped <- function(tables) {
+
+    tbl_mode <- tables$mode
+    tbl_mode_pt <- tables$mode_pt
+
+    tbl_mode_grouped <- tables$mode_grouped |>
       dplyr::rename(dplyr::all_of(c("total" = "ntravel"))) |>
       tidyr::pivot_wider(
         id_cols = "code_zone",
@@ -287,11 +320,7 @@ pod_table_travel_mode <- function(con, grouped = FALSE) {
 
     out <- list(mode = tbl_mode_grouped, pt = tbl_mode_pt, active = tbl_active)
     out <- purrr::map(out, janitor::clean_names)
-    out <- purrr::reduce(out, dplyr::full_join, by = "code_zone")
-
-  }
-
-  return(out)
+    purrr::reduce(out, dplyr::full_join, by = "code_zone")
 
 }
 
@@ -312,11 +341,13 @@ pod_table_travel_od <- function(con) {
     dplyr::collect() |>
     dplyr::rename(dplyr::all_of(new_names))
 
-  tbl_destination <- tbl_mtravel |>
-    dplyr::summarise(travels_destination = sum(.data$value), .by = "origin")
+  travel_od_tables(tbl_mtravel)
 
-  tbl_attraction <- tbl_mtravel |>
-    dplyr::summarise(travels_attracted = sum(.data$value), .by = "destination")
+}
+
+# Shape the long OD matrix (`origin`, `destination`, `value`) into the OD
+# tables. Shared by the 2017 and 2023 builds.
+travel_od_tables <- function(tbl_mtravel) {
 
   tbl_main_origins <- tbl_mtravel |>
     dplyr::group_by(.data$destination) |>

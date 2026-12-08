@@ -10,7 +10,10 @@
 # per-zone plausibility of households, families and income, the agreement
 # with 2017 for zones of the same name, the zone -> district -> municipality
 # structure, the share units, the boundary geometry, and the schema against
-# the 2017 artifact. Reports every failed check, then aborts if any failed.
+# the 2017 artifact. Checks the travel tables against the Total RMSP rows of
+# Tab21 and Tab23 and the margins of the Tab30 OD matrix, and prints their mode
+# and motive shares next to 2017's. Reports every failed check, then aborts if
+# any failed.
 
 # Setup ------------------------------------------------------------------------
 
@@ -384,6 +387,184 @@ code_cols <- unlist(lapply(boundaries, \(x) {
   )
 }))
 check(all(code_cols), "boundary code columns are numeric (double)")
+
+# Travel tables ----------------------------------------------------------------
+
+cli::cli_h2("Travel tables")
+
+read_rds_data <- function(dir, file) readr::read_rds(file.path(dir, file))
+travel <- read_rds_data(data_dir, "tbl_pod_travel_2023.rds")
+geo_travel <- read_rds_data(data_dir, "geo_pod_travel_2023.rds")
+travel_2017 <- read_rds_data(here::here("data"), "tbl_pod_travel.rds")
+geo_travel_2017 <- read_rds_data(here::here("data"), "geo_pod_travel.rds")
+
+# Column classes of every table in the nested list, geometry included.
+leaf_classes <- function(x) {
+  if (is.data.frame(x)) {
+    return(list(vapply(x, \(col) class(col)[1], "")))
+  }
+  unlist(lapply(x, leaf_classes), recursive = FALSE)
+}
+check(
+  identical(leaf_classes(travel), leaf_classes(travel_2017)),
+  "travel tables, columns and types match 2017"
+)
+check(
+  identical(leaf_classes(geo_travel), leaf_classes(geo_travel_2017)),
+  "geo travel tables, columns and types match 2017"
+)
+
+mode <- travel$travel_mode$mode
+motive <- travel$travel_motive$motive
+od <- travel$travel_od$origin_destination
+time <- travel$travel_time
+
+zone_tables <- list(
+  mode = mode,
+  mode_pt = travel$travel_mode$mode_pt,
+  mode_grouped = travel$travel_mode$mode_grouped,
+  motive = motive,
+  motive_grouped = travel$travel_motive$motive_grouped,
+  time = time
+)
+check(
+  all(vapply(zone_tables, \(x) setequal(x$code_zone, 1:527), TRUE)),
+  "every zone table covers zones 1-527"
+)
+check(
+  nrow(od) == 527^2 && !anyNA(od) && !anyDuplicated(od[1:2]),
+  "the OD matrix has one row per origin-destination pair, no NA"
+)
+check(
+  !anyNA(unlist(lapply(zone_tables, `[[`, "code_zone"))),
+  "no NA zone codes"
+)
+
+## Against the workbook ----
+
+tab21 <- read_total_rmsp("Tab21")
+tab23 <- read_total_rmsp("Tab23")
+sum_by <- function(x, by) {
+  tapply(x$ntravel, factor(x[[by]], unique(x[[by]])), sum)
+}
+near <- function(x, y) all(abs(x / y - 1) < 1e-9)
+
+check(
+  near(sum_by(mode, "transport_mode"), tab21[2:15]) &&
+    near(sum(mode$ntravel), tab21[16]),
+  "mode totals match the Tab21 Total RMSP row"
+)
+check(
+  near(sum_by(motive, "motive"), tab23[2:11]) &&
+    near(sum(motive$ntravel), tab23[12]),
+  "motive totals match the Tab23 Total RMSP row"
+)
+
+# Tab30 margins: the Total column (trips produced) and Total row (attracted).
+tab30 <- suppressMessages(readxl::read_excel(
+  sources$workbook,
+  sheet = "Tab30",
+  col_names = FALSE,
+  col_types = "text",
+  .name_repair = "minimal"
+))
+last <- ncol(tab30)
+header <- unlist(tab30[which(tab30[[last]] == "Total")[1], ])
+zone_rows <- !is.na(suppressWarnings(as.numeric(tab30[[1]])))
+total_row <- suppressWarnings(as.numeric(unlist(
+  tab30[which(toupper(tab30[[1]]) == "TOTAL"), ]
+)))
+produced <- as.numeric(tab30[[last]][zone_rows])
+attracted <- total_row[2:(last - 1)]
+
+check(
+  identical(as.numeric(header[2:(last - 1)]), as.numeric(1:527)) &&
+    identical(as.numeric(tab30[[1]][zone_rows]), as.numeric(1:527)),
+  "Tab30 lists all 527 origins and destinations"
+)
+od_out <- tapply(od$ntravel, od$code_zone_origin, sum)
+od_in <- tapply(od$ntravel, od$code_zone_destination, sum)
+check(
+  max(abs(od_out - produced)) < 1e-6,
+  "OD row sums match the Tab30 Total column"
+)
+check(
+  max(abs(od_in - attracted)) < 1e-6,
+  "OD column sums match the Tab30 Total row"
+)
+check(
+  near(sum(od$ntravel), total_row[last]),
+  "OD sums to the Tab30 grand total"
+)
+check(
+  max(abs(tapply(mode$ntravel, mode$code_zone, sum) - od_in)) < 1e-6 &&
+    max(abs(tapply(motive$ntravel, motive$code_zone, sum) - od_in)) < 1e-6,
+  "trips attracted by mode and by motive match the OD column sums per zone"
+)
+
+no_time <- unique(time$code_zone[is.na(time$travel_time)])
+check(
+  setequal(no_time, tbl$code_zone[is.na(tbl$hh)]),
+  sprintf(
+    "travel time is NA only in the unsurveyed zones (%d)",
+    length(no_time)
+  )
+)
+check(
+  all(time$travel_time >= 0 & time$travel_time <= 240, na.rm = TRUE),
+  "travel times are between 0 and 240 minutes"
+)
+
+## Geometry ----
+
+geo_time <- geo_travel$travel_time
+check(
+  inherits(geo_time, "sf") && sf::st_crs(geo_time) == sf::st_crs(4326),
+  "geo travel_time is sf in EPSG:4326"
+)
+check(
+  identical(
+    sf::st_geometry(geo_time[!duplicated(geo_time$code_zone), ]),
+    sf::st_geometry(boundaries$zones)
+  ),
+  "geo travel_time has the geometry of zones_2023"
+)
+
+## Shares against 2017 (report only) ----
+
+rmsp_shares <- function(x, by) {
+  s <- tapply(x$ntravel, x[[by]], sum)
+  100 * s / sum(s)
+}
+compare_shares <- function(by_2017, by_2023, by) {
+  s17 <- rmsp_shares(by_2017, by)
+  s23 <- rmsp_shares(by_2023, by)
+  out <- data.frame(
+    group = names(s17),
+    share_2017 = round(s17, 1),
+    share_2023 = round(s23[names(s17)], 1),
+    row.names = NULL
+  )
+  out$diff_pp <- out$share_2023 - out$share_2017
+  out[order(-out$share_2023), ]
+}
+
+cli::cli_alert_info(
+  "RMSP trips: {round(sum(travel_2017$travel_od$origin_destination$ntravel))} \\
+   in 2017, {round(sum(od$ntravel))} in 2023."
+)
+cli::cli_alert_info("Mode shares (%), RMSP:")
+print(compare_shares(
+  travel_2017$travel_mode$mode,
+  mode,
+  "transport_mode_group"
+))
+cli::cli_alert_info("Motive shares (%), RMSP:")
+print(compare_shares(
+  travel_2017$travel_motive$motive,
+  motive,
+  "motive_subgroup"
+))
 
 # Result -----------------------------------------------------------------------
 

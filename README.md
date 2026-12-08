@@ -21,7 +21,8 @@ Metrô-SP). The `odsp` package downloads these on demand and caches them locally
   - `zones_2023.rds`, `districts_2023.rds`, `cities_2023.rds` — the 2023
     boundaries (`sf`), served by odsp's `read_od_zones()`,
     `read_od_districts()` and `read_od_municipalities()`
-  - Travel tables: TODO.
+  - `tbl_pod_travel_2023.rds`, `geo_pod_travel_2023.rds` — travel tables, same
+    structure as 2017. Built in `data/`, not yet uploaded to the Release.
 
 The `.csv.gz` files are tab-delimited in both years, despite the extension.
 
@@ -34,7 +35,9 @@ The `.csv.gz` files are tab-delimited in both years, despite the extension.
   - **2017** (from the raw SQLite database):
     - `build_pod_tables.R`, `build_pod_travel_table.R` — the table builders
       (`import_pod_*`, `pod_table_*`). These were relocated out
-      of the `odsp` package so it stays a pure serving layer.
+      of the `odsp` package so it stays a pure serving layer. The travel
+      shapers (`travel_motive_tables()`, `travel_mode_tables()`,
+      `travel_od_tables()`) are shared with the 2023 build.
   - **2023** (from the published Excel "site tables" + Word table-list doc —
     there is no equivalent SQLite database for this wave):
     - `sources_2023.R` — `od2023_sources()` names the input files of the
@@ -48,6 +51,10 @@ The `.csv.gz` files are tab-delimited in both years, despite the extension.
     - `aggregate_2023.R` — `aggregate_pod_tables_2023()` rolls the site tables
       up into the **same 77-column curated schema as the 2017 `tbl_pod`**, so
       `read_od_table(year = 2023)` matches 2017 column-for-column.
+    - `build_pod_travel_tables_2023.R` — `build_pod_travel_tables_2023()`
+      shapes Tab20 (travel time), Tab21 (mode), Tab23 (motive) and Tab30 (OD
+      matrix) into the 2017 travel tables, with the 2017 mode and motive
+      groups.
     - `shapes_2023.R` — `build_shapes_2023()` builds the 2023 zone/district/
       municipality `sf` boundaries (CBD flag + São Paulo region join).
     - `standard_names_2023.R` — curated English column names per table, kept as
@@ -59,8 +66,8 @@ The `.csv.gz` files are tab-delimited in both years, despite the extension.
       "Total RMSP" rows, per-zone plausibility, agreement with 2017, the
       zone/district/municipality structure, the share units, the boundary
       geometry and the 2017 schema.
-  - `tests/` — testthat tests for the 2023 table reader and the raw-input
-    location
+  - `tests/` — testthat tests for the 2023 table reader, the 2023 travel
+    tables and the raw-input location
     (`Rscript -e 'testthat::test_dir("build/tests")'`).
   - `run.R` — orchestrates the 2017 build and writes `data/`.
   - `manifest.R` — prints the integrity manifest, by year, to paste into
@@ -128,6 +135,7 @@ Rscript build/run_2023.R
 # -> data/tbl_pod_2023.csv.gz  (527 zones x 77 cols, same schema as 2017)
 #    data/geo_pod_2023.rds     (same, joined to 2023 zone geometry)
 #    data/{zones,districts,cities}_2023.rds
+#    data/tbl_pod_travel_2023.rds, data/geo_pod_travel_2023.rds
 Rscript build/validate_2023.R
 Rscript build/manifest.R      # paste into od_data_manifest() in odsp
 ```
@@ -144,8 +152,9 @@ Rscript build/run_2023.R "$RAW/2023/Tabelas_Site_OD2023_070225.xlsx" /tmp/od2023
 Rscript build/validate_2023.R /tmp/od2023_070225 "$RAW/2023/Tabelas_Site_OD2023_070225.xlsx"
 ```
 
-Upload the five `data/*_2023.*` files to the `data-2023` Release
-(`gh release create data-2023 data/*_2023.*`).
+Upload the `data/*_2023.*` files to the `data-2023` Release
+(`gh release create data-2023 data/*_2023.*`, or `gh release upload` for files
+added later).
 
 Boundaries are repaired on the sphere (s2) and cast to MULTIPOLYGON; code
 columns are numeric, as in 2017.
@@ -159,10 +168,15 @@ household, population and income values in 2023; the 2017 table stores `0`.
 IPC-FIPE factor of 1.1609; there is no 2023 equivalent baked in. Pick a
 deflator before comparing 2017 and 2023 income in real terms.
 
-Still to do: the 2023 **travel tables**. The 2023 travel site tables (Tab16–23
-and the matrices Tab24–30) do not map 1:1 onto the 2017 motive/mode/od/time
-list, so they need a separate editorial pass and a later upload to
-`data-2023`.
+The 2023 **travel tables** follow the 2017 structure: trips attracted by
+motive (Tab23) and by main mode (Tab21) per destination zone, the total OD
+matrix (Tab30), and mean travel time by trip type per origin zone (Tab20).
+Motive categories are the 2017 ones. Two modes carry Metrô's new wording and
+join their 2017 group: "Táxi não convencional/app" (Táxi) and "Passageiro de
+moto/mototáxi" (Moto). Zones that Metrô marks "-" in Tab21 and Tab23 attract
+no trips and store `0`, as in 2017. Travel time is `NA` in the 35 unsurveyed
+zones; the 2017 table has no gaps. As in 2017, only `travel_time` carries
+geometry in `geo_pod_travel_2023.rds`.
 
 ## Source
 
