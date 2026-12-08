@@ -26,6 +26,7 @@ od2023_sources <- function(
     workbook = workbook %||%
       file.path(rev, "Tabelas_Site_OD2023_REV_190225.xlsx"),
     table_list = file.path(rev, "Lista de tabelas OD2023-190225.docx"),
+    microdata = file.path(rev, "Banco2023_divulgacao_190225.sav"),
     shapes = file.path(rev, "002_Site Metro Mapas_190225", "Shape"),
     variables = file.path(root, "pod_variable_name.xlsx"),
     cbd = odsp_raw_dir("shapesMiniAnel"),

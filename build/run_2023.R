@@ -9,6 +9,8 @@
 #   data/zones_2023.rds, data/districts_2023.rds, data/cities_2023.rds
 #                             — the 2023 boundaries served by odsp's
 #                               read_od_zones/districts/municipalities()
+#   data/tbl_pod_travel_2023.rds — travel tables (motive, mode, od, time)
+#   data/geo_pod_travel_2023.rds — same, travel_time joined to zone geometry
 #
 # Reads Metrô's revised package of 19/02/2025 (see build/sources_2023.R and
 # README). The optional `workbook` argument swaps in another site-table
@@ -16,18 +18,18 @@
 # than data/, so a build can be compared without overwriting the artifacts.
 #
 # Requires the build packages: readxl, officer, janitor, dplyr, tidyr, purrr,
-# stringr, stringi, tibble, here, cli, sf, readr, vroom, rlang.
+# stringr, stringi, tibble, here, cli, sf, readr, vroom, rlang, haven.
 #
-# NOT YET DONE: travel tables. The 2023 travel site tables (Tab16-23 + the
-# origin x destination matrices Tab24-30) do not map 1:1 onto the 2017
-# microdata-derived travel list (motive/mode/od/time); that mapping is a
-# separate editorial pass. This script emits the zone table only.
+# The travel tables come from Tab21 (mode), Tab23 (motive), Tab30 (OD matrix)
+# and the trip microdata (travel time); see build_pod_travel_tables_2023.R.
+# Requires haven to read the microdata.
 
 `%||%` <- rlang::`%||%`
 
 source(here::here("build", "build_pod_tables_2023.R"))
 source(here::here("build", "shapes_2023.R"))
 source(here::here("build", "aggregate_2023.R"))
+source(here::here("build", "build_pod_travel_tables_2023.R"))
 
 args <- commandArgs(trailingOnly = TRUE)
 workbook <- if (length(args) >= 1 && nzchar(args[[1]])) {
@@ -46,6 +48,8 @@ shapes <- build_shapes_2023(sources)
 zones <- shapes$zones
 
 curated <- aggregate_pod_tables_2023(tables, zones)
+travel <- build_pod_travel_tables_2023(tables, read_trips(sources$microdata))
+geo_travel <- geo_pod_travel_2023(travel, zones)
 
 # Join to zone identity/geometry -------------------------------------------
 # Identity columns (code_zone .. code_region) come from the zones layer, so the
@@ -68,6 +72,8 @@ write_rds(geo_pod_2023, "geo_pod_2023.rds", compress = "gz")
 write_rds(shapes$zones, "zones_2023.rds")
 write_rds(shapes$districts, "districts_2023.rds")
 write_rds(shapes$municipalities, "cities_2023.rds")
+write_rds(travel, "tbl_pod_travel_2023.rds", compress = "gz")
+write_rds(geo_travel, "geo_pod_travel_2023.rds", compress = "gz")
 
 cli::cli_alert_success(
   "Wrote the 2023 artifacts to {.file {out_dir}} \\
@@ -78,5 +84,4 @@ cli::cli_alert_success(
 #  - `Rscript build/validate_2023.R` to check the artifacts,
 #  - `Rscript build/manifest.R` and paste into od_data_manifest() in odsp's
 #    R/cache.R,
-#  - upload the five data/*_2023.* files to the `data-2023` Release,
-#  - build the 2023 travel tables (see note above).
+#  - upload the data/*_2023.* files to the `data-2023` Release.
