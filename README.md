@@ -22,7 +22,9 @@ Metrô-SP). The `odsp` package downloads these on demand and caches them locally
     boundaries (`sf`), served by odsp's `read_od_zones()`,
     `read_od_districts()` and `read_od_municipalities()`
   - `tbl_pod_travel_2023.rds`, `geo_pod_travel_2023.rds` — travel tables, same
-    structure as 2017. Built in `data/`, not yet uploaded to the Release.
+    structure as 2017
+  - `crosswalk_2017_2023.csv.gz` — 2017 <-> 2023 zone crosswalk, both
+    directions, with population and jobs weights for the split 2017 zones
 
 The `.csv.gz` files are tab-delimited in both years, despite the extension.
 
@@ -62,12 +64,15 @@ The `.csv.gz` files are tab-delimited in both years, despite the extension.
       dictionary's `new_names`).
     - `run_2023.R` — orchestrates the 2023 build and writes the zone tables
       and boundaries to `data/`.
+    - `crosswalk.R` — builds the 2017 <-> 2023 zone crosswalk from Metrô's
+      official correspondence sheet, 2022 census tracts (`geobr`, `censobr`)
+      and the 2023 jobs table.
     - `validate_2023.R` — checks the built zone table against the published
       "Total RMSP" rows, per-zone plausibility, agreement with 2017, the
       zone/district/municipality structure, the share units, the boundary
       geometry and the 2017 schema.
   - `tests/` — testthat tests for the 2023 table reader, the 2023 travel
-    tables and the raw-input location
+    tables, the zone crosswalk and the raw-input location
     (`Rscript -e 'testthat::test_dir("build/tests")'`).
   - `run.R` — orchestrates the 2017 build and writes `data/`.
   - `manifest.R` — prints the integrity manifest, by year, to paste into
@@ -122,6 +127,7 @@ names every input:
 2023/rev_190225/Tabelas_Site_OD2023_REV_190225.xlsx  # the 32 site tables
 2023/rev_190225/Lista de tabelas OD2023-190225.docx   # table-list doc
 2023/rev_190225/002_Site Metro Mapas_190225/Shape/    # zone, district, municipality shapefiles
+2023/rev_190225/Corresp2017_2023_190225.xlsx          # 2017 -> 2023 zone correspondence
 2023/pod_variable_name.xlsx                           # column dictionary ("OD 2023" sheet)
 shapesMiniAnel/                                       # shared CBD boundary
 district_regions.csv                                  # shared district→region lookup
@@ -137,6 +143,7 @@ Rscript build/run_2023.R
 #    data/{zones,districts,cities}_2023.rds
 #    data/tbl_pod_travel_2023.rds, data/geo_pod_travel_2023.rds
 Rscript build/validate_2023.R
+Rscript build/crosswalk.R     # -> data/crosswalk_2017_2023.csv.gz
 Rscript build/manifest.R      # paste into od_data_manifest() in odsp
 ```
 
