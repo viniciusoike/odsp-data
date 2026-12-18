@@ -52,7 +52,7 @@ The asset `crosswalk_2017_2023.csv.gz` has 1,054 rows, 527 per direction.
 |---|---|---|
 | `year_from`, `year_to` | integer | 2017/2023 or 2023/2017 |
 | `code_zone_from`, `code_zone_to` | double | zone codes, same type as `read_od_table()$code_zone` |
-| `name_zone_from`, `name_zone_to` | character | 2023 names from the official sheet, 2017 names from `read_od_zones(2017)` |
+| `name_zone_from`, `name_zone_to` | character | names from `read_od_zones(2017)` and `read_od_zones(2023)`; the official sheet misspells two 2023 names ("Cohab Jova Real", "Lageado") |
 | `relation` | character | `"unchanged"`, `"renumbered"` or `"split"` (a pair involving one of the 8 split parents) |
 | `weight_pop` | double | in [0, 1] |
 | `weight_jobs` | double | in [0, 1] |

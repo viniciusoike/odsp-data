@@ -91,7 +91,8 @@ read_census_tracts_2022 <- function() {
 
   tracts$code_tract <- as.character(tracts$code_tract)
   pop$code_tract <- as.character(pop$code_tract)
-  dplyr::left_join(tracts, pop, by = "code_tract")
+  # One population row per tract: a duplicate would shift the shares.
+  dplyr::left_join(tracts, pop, by = "code_tract", relationship = "one-to-one")
 }
 
 # Crosswalk --------------------------------------------------------------
@@ -173,19 +174,42 @@ build_crosswalk_2017_2023 <- function(
     dplyr::arrange(code_zone_from)
 
   crosswalk <- dplyr::bind_rows(forward, backward)
-  check_crosswalk(crosswalk)
+  check_crosswalk(crosswalk, corresp)
   crosswalk
 }
 
 #' Assert the crosswalk invariants
 #'
 #' @param crosswalk Output of `build_crosswalk_2017_2023()`.
+#' @param corresp Output of `read_corresp_2023()`, the official pairs.
 #' @return `crosswalk`, invisibly. Aborts on the first broken invariant.
 #' @keywords internal
 #' @noRd
-check_crosswalk <- function(crosswalk) {
+check_crosswalk <- function(crosswalk, corresp) {
   fw <- crosswalk[crosswalk$year_from == 2017L, ]
   bw <- crosswalk[crosswalk$year_from == 2023L, ]
+  years <- paste(crosswalk$year_from, crosswalk$year_to)
+  # Relation implied by the official pairs.
+  expected_relation <- corresp |>
+    dplyr::mutate(
+      relation = dplyr::case_when(
+        dplyr::n() > 1 ~ "split",
+        code_zone_2017 == code_zone_2023 ~ "unchanged",
+        .default = "renumbered"
+      ),
+      .by = code_zone_2017
+    )
+  fw_key <- paste(fw$code_zone_from, fw$code_zone_to, fw$relation)
+  # The 2023 -> 2017 rows mirror the 2017 -> 2023 rows exactly.
+  mirror <- dplyr::select(
+    bw,
+    code_zone_from = code_zone_to,
+    code_zone_to = code_zone_from,
+    name_zone_from = name_zone_to,
+    name_zone_to = name_zone_from,
+    relation
+  )
+  fw_cols <- fw[names(mirror)]
   sums <- crosswalk |>
     dplyr::summarise(
       pop = sum(weight_pop),
@@ -196,6 +220,23 @@ check_crosswalk <- function(crosswalk) {
 
   stopifnot(
     "no NA" = !anyNA(crosswalk),
+    "year pairs are 2017 -> 2023 or 2023 -> 2017" = all(
+      years %in% c("2017 2023", "2023 2017")
+    ),
+    "2017 -> 2023 rows equal the official pairs" = setequal(
+      paste(fw$code_zone_from, fw$code_zone_to),
+      paste(corresp$code_zone_2017, corresp$code_zone_2023)
+    ),
+    "relation follows the official pairs" = setequal(
+      fw_key,
+      paste(
+        expected_relation$code_zone_2017,
+        expected_relation$code_zone_2023,
+        expected_relation$relation
+      )
+    ),
+    "2023 -> 2017 rows mirror 2017 -> 2023" = nrow(bw) == nrow(fw) &&
+      nrow(dplyr::setdiff(fw_cols, mirror)) == 0,
     "unique pairs" = !anyDuplicated(
       crosswalk[c("year_from", "code_zone_from", "code_zone_to")]
     ),

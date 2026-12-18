@@ -1,8 +1,9 @@
 # Tests for the 2017 <-> 2023 zone crosswalk. Run from the repo root:
 #   Rscript -e 'testthat::test_dir("build/tests")'
 #
-# They check the built artifact, data/crosswalk_2017_2023.csv.gz, so run
-# `Rscript build/crosswalk.R` first. The official-sheet test needs the raw
+# Most check the built artifact, data/crosswalk_2017_2023.csv.gz, so run
+# `Rscript build/crosswalk.R` first. The builder and guard tests at the end
+# run build_crosswalk_2017_2023() and check_crosswalk() directly. The official-sheet test needs the raw
 # inputs (DATA_ROOT) and the totals test needs odsp's 2017 and 2023 tables.
 
 `%||%` <- rlang::`%||%`
@@ -220,4 +221,74 @@ test_that("crosswalked hh, pop and jobs keep the source totals", {
     source_totals(tbl_2023),
     tolerance = 1e-9
   )
+})
+
+# Builder and guard ----------------------------------------------------------
+
+official_sheet <- function() {
+  path <- odsp_raw_dir("2023", "rev_190225", "Corresp2017_2023_190225.xlsx")
+  skip_if_not(file.exists(path), "official correspondence sheet not found")
+  read_corresp_2023(path)
+}
+
+test_that("the builder maps census to weight_pop and jobs to weight_jobs", {
+  corresp <- official_sheet()
+  zones_2023 <- odsp::read_od_zones(2023)
+  codes <- zones_2023$code_zone
+  # Distinct, known inputs: population grows with the code, jobs shrink.
+  census_pop <- tibble::tibble(code_zone = codes, pop = codes)
+  jobs_2023 <- tibble::tibble(code_zone = codes, jobs = 1000 - codes)
+
+  xw <- build_crosswalk_2017_2023(
+    corresp,
+    zones_2017 = odsp::read_od_zones(2017),
+    zones_2023 = zones_2023,
+    census_pop = census_pop,
+    jobs_2023 = jobs_2023
+  )
+  split <- forward(xw)[forward(xw)$relation == "split", ]
+  expected <- split |>
+    dplyr::mutate(
+      pop = code_zone_to / sum(code_zone_to),
+      jobs = (1000 - code_zone_to) / sum(1000 - code_zone_to),
+      .by = code_zone_from
+    )
+  expect_equal(split$weight_pop, expected$pop)
+  expect_equal(split$weight_jobs, expected$jobs)
+})
+
+test_that("check_crosswalk() rejects corrupt crosswalks", {
+  corresp <- official_sheet()
+  xw <- read_crosswalk()
+  expect_silent(check_crosswalk(xw, corresp))
+
+  bad_year <- xw
+  bad_year$year_to[1] <- 2024L
+  expect_error(check_crosswalk(bad_year, corresp), "year pairs")
+
+  # Swap labels of an unchanged and a renumbered row in both directions.
+  bad_label <- xw
+  i <- which(bad_label$relation == "unchanged")[1]
+  j <- which(bad_label$relation == "renumbered")[1]
+  bad_label$relation[c(i, j)] <- bad_label$relation[c(j, i)]
+  expect_error(check_crosswalk(bad_label, corresp), "relation")
+
+  # Swap the targets of two one-to-one zones consistently in both directions.
+  bad_pair <- xw
+  fw <- which(bad_pair$year_from == 2017L & bad_pair$relation == "renumbered")
+  a <- fw[1]
+  b <- fw[2]
+  ta <- bad_pair$code_zone_to[a]
+  tb <- bad_pair$code_zone_to[b]
+  bad_pair$code_zone_to[c(a, b)] <- c(tb, ta)
+  bw_a <- which(bad_pair$year_from == 2023L & bad_pair$code_zone_from == ta)
+  bw_b <- which(bad_pair$year_from == 2023L & bad_pair$code_zone_from == tb)
+  bad_pair$code_zone_to[c(bw_a, bw_b)] <- bad_pair$code_zone_to[c(bw_b, bw_a)]
+  expect_error(check_crosswalk(bad_pair, corresp), "official pairs")
+
+  # Reverse direction relabelled.
+  bad_mirror <- xw
+  k <- which(bad_mirror$year_from == 2023L & bad_mirror$relation == "split")[1]
+  bad_mirror$relation[k] <- "renumbered"
+  expect_error(check_crosswalk(bad_mirror, corresp), "mirror")
 })
