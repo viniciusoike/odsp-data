@@ -1,0 +1,8 @@
+# Record-level microdata extracts, census geometry and model runs
+output/*.rds
+output/*.gpkg
+
+# Rendered report
+report.html
+report_files/
+.quarto/

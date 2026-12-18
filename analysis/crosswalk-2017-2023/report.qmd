@@ -1,0 +1,427 @@
+---
+title: "A zone crosswalk between the 2017 and 2023 São Paulo Origin-Destination Surveys"
+date: last-modified
+format:
+  html:
+    toc: true
+    embed-resources: true
+    fig-dpi: 200
+execute:
+  echo: false
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    fig.align: center
+---
+
+```{r}
+#| label: setup
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(ggplot2)
+  library(sf)
+})
+sf::sf_use_s2(FALSE)
+
+out <- function(...) here::here("analysis", "crosswalk-2017-2023", "output", ...)
+read_out <- function(file) utils::read.csv(out(file))
+
+numbers <- list.files(out(), pattern = "^numbers_.*\\.csv$", full.names = TRUE) |>
+  lapply(utils::read.csv) |>
+  bind_rows()
+n <- as.list(stats::setNames(numbers$value, numbers$name))
+
+correspondence <- read_out("correspondence_2017_2023.csv")
+shares <- read_out("split_shares.csv")
+metrics <- read_out("metrics.csv")
+boot_ci <- read_out("boot_ci_split.csv")
+boot_pairs <- read_out("boot_pairs_split.csv")
+crossfit <- read_out("crossfit_split.csv")
+census_ref <- read_out("census_referenced_split.csv")
+like <- read_out("like_for_like.csv")
+jobs_alloc <- read_out("jobs_split_alloc.csv")
+crs_check <- read_out("crs_check.csv")
+older <- read_out("older_correspondence_summary.csv")
+
+options(knitr.kable.NA = "–")
+
+int <- scales::label_comma(accuracy = 1)
+pct <- function(x, accuracy = 1) scales::percent(x, accuracy = accuracy)
+signed_pct <- function(x) scales::percent(x, accuracy = 1, style_positive = "plus")
+wape_of <- function(method, var) {
+  m <- metrics[metrics$direction == "2017->2023" & metrics$set == "split", ]
+  sprintf("%.1f%%", 100 * m$wape[m$method == method & m$var == var])
+}
+ci_of <- function(method, var) {
+  r <- boot_ci[boot_ci$method == method & boot_ci$var == var, ]
+  sprintf("%.1f–%.1f%%", r$lo, r$hi)
+}
+main_kids <- shares |> filter(main)
+nonmain <- shares |> filter(!main)
+```
+
+## Summary
+
+Metrô redrew the zoning between the 2017 and 2023 Origin-Destination Surveys (POD). Of the `r n$zones_2017` zones of 2017, `r n$n_unchanged` keep their code and boundary, `r n$n_renumbered` keep their boundary under a new code, and `r n$n_split_parents` split into `r n$n_split_children` zones. No zone merges. Every 2023 zone nests in exactly one 2017 zone, so the 2023 → 2017 direction is a plain aggregation. The 2017 → 2023 direction needs weights only for the `r n$n_split_children` children of the `r n$n_split_parents` split parents.
+
+The crosswalk ships two weights for those rows. `weight_pop` is the child's share of the parent's residents in the 2022 census, for resident-based variables. `weight_jobs` is the child's share of the parent's jobs in the published 2023 tables, for workplace-based variables. All other pairs have weight 1.
+
+The comparison of methods first pointed elsewhere. Scored against 2017 microdata points, the 2023 household shares (which send everything to the main child) won by a wide margin. An adversarial check showed why: `r n$hh17_split_main_child` of the `r n$hh17_split_parents` households sampled in the split parents sit in the main child, so the point truth measures where the sample fell. The census places `r pct(n$census_nonmain_share_min)`–`r pct(n$census_nonmain_share_max)` of each parent's residents outside the main child.
+
+## The problem
+
+POD tables are published by traffic zone. Comparing 2017 and 2023 zone by zone, or pooling the two waves, needs a rule that moves values from one zoning to the other. For additive totals (households, population, jobs, trips) the rule is a weight matrix: each source zone sends a share of its total to each target zone, and the shares of a source zone sum to 1. Means and ratios, such as average income, need numerator and denominator moved separately and divided afterwards.
+
+## Metrô's correspondence and the zone changes
+
+Metrô publishes an official correspondence with the 2023 release (`Corresp2017_2023_190225.xlsx`, sheet "Correspondência"). It lists `r n$pairs_official` pairs, one per 2023 zone, each naming the 2017 zone it comes from.
+
+The polygon overlay confirms the sheet. Intersecting the two zone layers gives `r int(n$pieces_all)` pieces. Dropping slivers, pieces under 1% of both zones they belong to, leaves `r n$pieces_non_sliver`, and these match the official pairs one for one (`r n$pairs_matching_overlay` of `r n$pairs_official`). The largest sliver covers `r sprintf("%.2f", n$sliver_area_max_ha)` ha, so slivers are digitization noise. In the `r n$n_unchanged + n$n_renumbered` one-to-one pairs, the two polygons differ by at most `r sprintf("%.3f%%", 100 * n$symdiff_share_max)` of the zone's area.
+
+```{r}
+#| label: tbl-relations
+#| tbl-cap: "Zone changes between 2017 and 2023."
+tibble::tribble(
+  ~Change, ~`2017 zones`, ~`2023 zones`,
+  "Unchanged (same code, same boundary)", n$n_unchanged, n$n_unchanged,
+  "Renumbered (new code, same boundary)", n$n_renumbered, n$n_renumbered,
+  "Split", n$n_split_parents, n$n_split_children,
+  "Total", n$zones_2017, n$zones_2023
+) |>
+  knitr::kable(format.args = list(big.mark = ","))
+```
+
+The `r n$n_split_parents` split parents lie on the edge of the metropolitan area, where zones are large and mostly rural. In every parent the lowest-numbered child holds most residents. This report calls it the main child.
+
+```{r}
+#| label: tbl-split-parents
+#| tbl-cap: "The split parents. Area and residents are the main child's share of the parent; residents come from the 2022 census."
+shares |>
+  summarise(
+    children = paste(z23, collapse = ", "),
+    area_main = area[main],
+    census_main = census_pop[main],
+    main_child = z23[main],
+    .by = z17
+  ) |>
+  left_join(
+    distinct(correspondence, z17, name_17),
+    by = "z17"
+  ) |>
+  transmute(
+    `2017 zone` = paste(z17, name_17),
+    `2023 children` = children,
+    `Main child` = main_child,
+    `Area share` = pct(area_main),
+    `Resident share` = pct(census_main)
+  ) |>
+  knitr::kable()
+```
+
+@fig-map shows why area is a poor guide inside these parents. Most of each parent is sparsely populated land, and the residents cluster in a few dense tracts.
+
+```{r}
+#| label: fig-map
+#| fig-cap: "Residents per km² in 2022 census tracts inside the 8 split 2017 zones. Lines are the 2023 child zones; labels give their codes. Tracts are assigned to the child that contains their point on surface."
+#| fig-width: 9
+#| fig-height: 10
+tracts <- readRDS(out("census_tracts.rds")) |>
+  filter(z23 %in% shares$z23) |>
+  left_join(select(shares, z23, z17), by = "z23") |>
+  mutate(density = pmax(pop, 1) / (area_m2 / 1e6))
+
+children <- odsp::read_od_zones(2023) |>
+  sf::st_transform(31983) |>
+  filter(code_zone %in% shares$z23) |>
+  left_join(select(shares, code_zone = z23, z17), by = "code_zone")
+
+limits <- range(tracts$density)
+panel <- function(parent) {
+  tr <- filter(tracts, z17 == parent)
+  ch <- filter(children, z17 == parent)
+  ggplot() +
+    geom_sf(data = tr, aes(fill = density), colour = NA) +
+    geom_sf(data = ch, fill = NA, colour = "grey15", linewidth = 0.4) +
+    geom_sf_label(
+      data = sf::st_point_on_surface(ch),
+      aes(label = code_zone),
+      size = 2.8,
+      label.size = 0,
+      fill = scales::alpha("white", 0.8)
+    ) +
+    ekioplot::scale_fill_ekio_c(
+      palette = "blue",
+      transform = "log10",
+      limits = limits,
+      breaks = c(1, 10, 100, 1000, 10000),
+      labels = scales::label_comma(),
+      name = "Residents per km²"
+    ) +
+    labs(title = paste("2017 zone", parent)) +
+    theme_void(base_size = 10) +
+    theme(plot.title = element_text(size = 10, hjust = 0.5))
+}
+
+patchwork::wrap_plots(lapply(sort(unique(shares$z17)), panel), ncol = 3) +
+  patchwork::plot_layout(guides = "collect") &
+  theme(legend.position = "bottom", legend.key.width = unit(1.5, "cm"))
+```
+
+## Why only the split parents need weights
+
+In the 2023 → 2017 direction every 2023 zone belongs to one 2017 zone, so each weight is 1. Area, point and census weights all collapse to the same matrix, and @sec-results confirms that every method gives identical results in that direction.
+
+In the 2017 → 2023 direction the `r n$n_unchanged + n$n_renumbered` one-to-one zones also take weight 1, because their boundaries are the same. Only the `r n$n_split_children` rows of the split parents need estimated shares. The rest of this report is about those rows.
+
+## Candidate methods
+
+Each method below sets the share of a split parent that goes to each child.
+
+```{r}
+#| label: tbl-methods
+#| tbl-cap: "Candidate weights for the split parents."
+tibble::tribble(
+  ~Code, ~Weight, ~Source,
+  "M1a", "Area share, slivers kept", "Zone polygons",
+  "M1b", "Area share, slivers dropped", "Zone polygons",
+  "M2", "Share of the parent's 2017 sampled households, by expansion weight", "2017 microdata",
+  "M3", "Share of households in the published 2023 table", "2023 tables",
+  "M4", "Share of 2022 census residents (V0001)", "IBGE 2022 tracts",
+  "M5a", "Share of the parent's 2017 sampled jobs", "2017 microdata",
+  "M5b", "Share of jobs in the published 2023 table", "2023 tables",
+  "M6a", "M2 shrunk toward area shares (k = 5 households)", "Hybrid",
+  "M6b", "M5a, falling back to area below 20 sampled jobs", "Hybrid",
+  "M6c", "M2 shrunk toward census shares (k = 5 households)", "Hybrid"
+) |>
+  knitr::kable()
+```
+
+Census tracts are assigned to 2023 zones by their point on surface, in SIRGAS 2000 / UTM 23S (EPSG:31983), using the simplified `geobr` geometry. Tracts that straddle a zone boundary, with more than 5% of their area outside the zone that holds most of it, contain `r pct(n$census_pop_share_straddling)` of the study area's residents.
+
+## Evaluation design
+
+The microdata give each household's home, each worker's workplace and each trip's origin as coordinates. Placing these points in the 2023 polygons gives a "point truth": the expanded 2017 totals of each 2023 zone. Each method then moves the 2017 zone totals to 2023 zones, and its error is measured against that truth.
+
+The coordinates carry no stated reference system. Read as Córrego Alegre / UTM 23S (EPSG:22523), `r pct(n$crs_share_in_declared_2017, 0.1)` of 2017 households and `r pct(n$crs_share_in_declared_2023, 0.1)` of 2023 households fall inside their declared zone, more than under the alternatives in @tbl-crs.
+
+```{r}
+#| label: tbl-crs
+#| tbl-cap: "Share of sampled households whose coordinates fall in their declared zone, by assumed reference system."
+crs_check |>
+  transmute(
+    `Reference system` = paste0(sub("Corrego", "Córrego", crs_name), " (EPSG:", epsg, ")"),
+    year,
+    share = pct(share_in_declared, 0.1)
+  ) |>
+  tidyr::pivot_wider(names_from = year, values_from = share) |>
+  knitr::kable()
+```
+
+Expanded totals rebuilt from the items match `read_od_table()` households and population in every zone. The error metric is the weighted absolute percentage error (WAPE) over the `r n$n_split_children` children: the sum of absolute errors divided by the sum of truth. Uncertainty comes from three checks.
+
+- A stratified bootstrap resamples households within their declared 2017 zone (500 draws).
+- A cross-fit fits sample-based weights (M2, M5a, M6) on a random half of the households and scores every method on the other half (200 splits).
+- A census-referenced score replaces point truth with each child's census share of the parent's 2017 total.
+
+### The blind spot
+
+The `r n$n_split_parents` split parents hold `r n$hh17_split_parents` sampled households, `r n$hh17_points_split_min` to `r n$hh17_points_split_max` per parent. Of these, `r n$hh17_split_main_child` sit in the main child. In `r n$nonmain_children_without_hh17` of the `r n$nonmain_children` non-main children no 2017 household was sampled at all. Had the sample followed census residents, an empty child would have been unlikely in several parents (@tbl-blind).
+
+```{r}
+#| label: tbl-blind
+#| tbl-cap: "Non-main children of the split parents. The last column is the chance of sampling no household in the child if the parent's 2017 sample followed census residents."
+nonmain |>
+  transmute(
+    `2017 zone` = z17,
+    `2023 child` = z23,
+    `Census residents` = int(c_pop),
+    `Resident share` = pct(census_pop),
+    `2017 sampled households` = n17_hh,
+    `Parent sample` = n17_hh_parent,
+    `P(no household)` = ifelse(n17_hh == 0, signif(p_zero_hh, 2), NA)
+  ) |>
+  knitr::kable(format.args = list(scientific = -2))
+```
+
+Point truth therefore cannot say where the residents of these parents live. It can only say where the 2017 sample fell, which is the main child. Any method that sends everything to the main child will score close to zero on households, whatever the true distribution of residents.
+
+## Results {#sec-results}
+
+@tbl-results gives the WAPE of each method on the `r n$n_split_children` split children. The jobs cross-fit and the census-referenced score appear as separate columns.
+
+```{r}
+#| label: tbl-results
+#| tbl-cap: "WAPE (%) on the 18 split children, 2017 → 2023. Point truth is 2017 microdata placed in 2023 polygons. \"Jobs, cross-fit\" scores weights on held-out households. \"Households vs census\" uses census shares as truth."
+labels <- c(
+  M1a_area_raw = "M1a area, slivers kept",
+  M1b_area = "M1b area",
+  M2_hh_same = "M2 2017 household points",
+  M3_hh23tab = "M3 2023 household table",
+  M4_census = "M4 census 2022 residents",
+  M5a_jobs_same = "M5a 2017 job points",
+  M5b_jobs23tab = "M5b 2023 jobs table",
+  M6a_hh_shrink_area = "M6a M2 shrunk to area",
+  M6b_jobs_fallback_area = "M6b M5a with area fallback",
+  M6c_hh_shrink_census = "M6c M2 shrunk to census"
+)
+point <- metrics |>
+  filter(direction == "2017->2023", set == "split", method %in% names(labels)) |>
+  select(method, var, wape) |>
+  mutate(wape = round(100 * wape, 1)) |>
+  tidyr::pivot_wider(names_from = var, values_from = wape)
+xfit <- crossfit |>
+  filter(var == "jobs") |>
+  mutate(method = sub("_xfit$", "", method)) |>
+  select(method, jobs_xfit = wape)
+cref <- census_ref |>
+  filter(var == "hh") |>
+  select(method, hh_census = wape_vs_census)
+
+point |>
+  left_join(xfit, by = "method") |>
+  left_join(cref, by = "method") |>
+  arrange(match(method, names(labels))) |>
+  transmute(
+    Method = labels[method],
+    Households = hh,
+    Residents = pop,
+    Income = income,
+    Jobs = jobs,
+    Trips = trips,
+    `Jobs, cross-fit` = jobs_xfit,
+    `Households vs census` = hh_census
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+Four results stand out.
+
+- Area weights fail. Their WAPE is above 100% on every variable, and every one of the `r n$n_split_children` children is off by more than 10%. Keeping slivers (M1a) also leaks small values into zones whose truth is 0.
+- Among weights that do not use the 2017 sample, M3 scores best on residents (`r wape_of("M3_hh23tab", "hh")` on households, bootstrap interval `r ci_of("M3_hh23tab", "hh")`). It beats M4 in every bootstrap draw for every variable.
+- M4 scores `r wape_of("M4_census", "hh")` on households (`r ci_of("M4_census", "hh")`). Its error is the residents it places in non-main children, where the 2017 sample has none.
+- Sample-based weights (M2, M5a) win in sample but not out of sample. M2's only non-trivial weight rests on one household, and M6b is unstable, with a jobs interval of `r ci_of("M6b_jobs_fallback_area", "jobs")`.
+
+In the 2023 → 2017 direction all methods give identical predictions, and the WAPE on the `r n$n_split_parents` parents is 0. The small error left on the other zones comes from points that lie outside their declared zone, and it is the same for every method.
+
+## Adversarial verification
+
+The comparison first recommended M3. Its case had two parts: M3 has the lowest point-truth error, and POD 2023 itself puts the whole parent's population in the main child, so M3 would compare like with like. A separate verification pass, written independently of the comparison code, tested both parts.
+
+The first part holds numerically but measures the sample. Recomputed with plain sums, M3's WAPE is `r sprintf("%.1f%%", 100 * n$m3_wape_hh_recomputed)` on households and `r sprintf("%.1f%%", 100 * n$m3_wape_jobs_recomputed)` on jobs, as in @tbl-results. The low household error follows from the blind spot above, since `r n$hh17_split_main_child` of `r n$hh17_split_parents` sampled households sit in the main child.
+
+The second part holds in 5 parents and fails in 3. If POD 2023 counted the whole parent's residents in the main child, the main child's 2023 population should be close to the census population of the whole parent. If it left out the other children, it should be close to the census share of the main child. @tbl-coverage compares the two.
+
+```{r}
+#| label: tbl-coverage
+#| tbl-cap: "POD 2023 main-child population against the 2022 census. A ratio near 1 means POD 2023 counts the whole parent in the main child. A ratio near the census share means it counts only the main child."
+like |>
+  transmute(
+    `2017 zone` = z17,
+    `Main child` = z23,
+    `POD 2023 main child` = int(pop23_main),
+    `Census, whole parent` = int(census_parent),
+    `Ratio` = sprintf("%.2f", ratio_to_census_parent),
+    `Census share of main child` = sprintf("%.2f", census_share)
+  ) |>
+  knitr::kable()
+```
+
+In 299, 414, 415, 416 and 475 the ratio is close to 1, so POD 2023 appears to count the whole parent in the main child. In 390, 413 and 453 the ratio is close to the census share of the main child, so POD 2023 appears to leave the other children's residents out. Metrô does not state this, so the pattern is inferred. Zone 413 is close to ambiguous, with a ratio of `r sprintf("%.2f", like$ratio_to_census_parent[like$z17 == 413])` against a census share of `r sprintf("%.2f", like$census_share[like$z17 == 413])`.
+
+Jobs add a second problem. M3 writes 0 jobs into all `r n$nonmain_children` non-main children, while the 2023 tables publish jobs in `r n$nonmain_children_with_jobs23` of them.
+
+### Like-for-like growth
+
+A last check divides the 2023 main-child population by the 2017 parent population carried into the main child under each rule. Over the whole study area, population grew `r pct(n$pop_growth_total, 0.1)` between the waves.
+
+```{r}
+#| label: tbl-growth
+#| tbl-cap: "Implied 2017–2023 population growth of each main child under M3 (whole parent) and M4 (census share of the parent)."
+like |>
+  transmute(
+    `2017 zone` = z17,
+    `Census share of main child` = sprintf("%.2f", census_share),
+    `Growth under M3` = signed_pct(growth_m3),
+    `Growth under M4` = signed_pct(growth_m4)
+  ) |>
+  knitr::kable()
+```
+
+Neither rule gives plausible growth in every parent. M3 implies `r signed_pct(like$growth_m3[like$z17 == 453])` in zone 453, and M4 implies `r signed_pct(like$growth_m4[like$z17 == 299])` in zone 299. With 30 to 65 sampled households per parent, zone-level noise is large. The check rules out neither method, but it removes M3's claim to be like-for-like.
+
+The jobs allocation in zone 453 shows why jobs need their own weight. Its 2017 jobs total is `r int(jobs_alloc$jobs17_parent[jobs_alloc$z23 == 461])`. M4 sends `r int(jobs_alloc$m4[jobs_alloc$z23 == 461])` of them to child 461, where 2023 publishes `r int(jobs_alloc$jobs23[jobs_alloc$z23 == 461])`. The 2023 jobs shares (M5b) send `r int(jobs_alloc$m5b[jobs_alloc$z23 == 461])`.
+
+## Decision
+
+The crosswalk uses M4 for residents and M5b for jobs (@tbl-weights).
+
+- `weight_pop` is the census 2022 resident share. It is the only independent evidence on where residents live, and it is the right rule for data from outside POD, such as census or administrative counts.
+- `weight_jobs` is the share of jobs in `read_od_table(2023)`, with missing values as 0. The census measures residents, so it is a poor proxy for workplaces.
+- Every other pair has weight 1 in both columns, and the 2023 → 2017 direction has weight 1 throughout.
+
+```{r}
+#| label: tbl-weights
+#| tbl-cap: "Weights for the 18 split rows, 2017 → 2023."
+shares |>
+  transmute(
+    `2017 zone` = z17,
+    `2023 zone` = z23,
+    weight_pop = sprintf("%.3f", census_pop),
+    weight_jobs = sprintf("%.3f", tab23_jobs)
+  ) |>
+  knitr::kable()
+```
+
+The decision rejects two alternatives.
+
+- M3, everything to the main child. Its like-for-like argument fails in 3 of 8 parents, and it zeroes jobs in children where 2023 publishes them. Users can reproduce it by summing the children of each split parent.
+- A per-parent rule that mirrors POD 2023: all to the main child in 299, 414, 415, 416 and 475, census shares in 390, 413 and 453. It is fitted to 8 observations, 413 is close to ambiguous, and it would change if Metrô re-expands the 2023 sample.
+
+### Limitations
+
+- The census is from 2022, five years after the 2017 survey, and shares inside a parent can shift over that period.
+- Point on surface assigns a whole tract to one zone. Straddling tracts hold about `r pct(n$census_pop_share_straddling)` of residents in the study area; inside the split parents the effect is unmeasured.
+- `weight_jobs` comes from a sample. Children with no published jobs get weight 0, which is the case for every non-main child of 415, 416 and 475.
+- In all 8 split parents, POD 2023 publishes no resident figures for the 10 non-main children, only jobs. In 390, 413 and 453 the main child also seems to omit those residents. A 2017 total crosswalked with `weight_pop` therefore has no 2023 resident value to compare with in those children, and residents of the split parents are best compared at the 2017-zone level.
+- The crosswalk covers zone totals. Moving 2017 microdata records into 2023 zones would need each record's coordinates inside the split parents, which this analysis does not attempt.
+
+## Extending to earlier waves
+
+The same method can harmonize earlier waves. Metrô ships official correspondences for two more steps, 1997 ↔ 2007 and 2007 ↔ 2017, and zone shapefiles for every wave since 1977. No correspondence was found for 1977 or 1987.
+
+```{r}
+#| label: tbl-older
+#| tbl-cap: "Structure of Metrô's earlier correspondences and their overlay check. Overlay pieces cover at least 1% of either zone; extra pieces are overlaps the official table does not list."
+older |>
+  transmute(
+    Step = pair,
+    Pairs = n_pairs,
+    `Old zones` = zones_old,
+    `New zones` = zones_new,
+    `One-to-one` = one_to_one,
+    `Same code` = one_to_one_same_code,
+    `Old zones split` = old_split,
+    `Children` = split_children,
+    `Merges` = new_with_several_old,
+    `Official pairs in overlay` = overlay_matching_official,
+    `Extra pieces ≥ 10%` = overlay_extra_ge_10pct,
+    `Extra pieces ≥ 25%` = overlay_extra_ge_25pct
+  ) |>
+  knitr::kable()
+```
+
+Both earlier correspondences have the same form as the 2017–2023 one. Each new zone names a single old zone, every old zone appears, and no zones merge. The 1997–2007 step splits `r older$old_split[1]` of 389 zones into `r older$split_children[1]` children, and the 2007–2017 step splits `r older$old_split[2]` of 460 into `r older$split_children[2]`. Renumbering is far more common than in 2023: only `r older$one_to_one_same_code[1]` of the `r older$one_to_one[1]` one-to-one zones keep their code in 2007, and `r older$one_to_one_same_code[2]` of `r older$one_to_one[2]` in 2017.
+
+The overlay check differs from 2017–2023. Every official pair appears in the overlay, but the overlay also finds overlaps the tables do not list: `r older$overlay_extra_ge_10pct[1]` pieces covering at least 10% of a zone between 1997 and 2007, and `r older$overlay_extra_ge_10pct[2]` between 2007 and 2017. Most are small and likely reflect coarser digitization in the older shapefiles. The largest cover a quarter or more of a zone, which looks like a boundary move. In those steps, "one-to-one" in the official table does not guarantee the same boundary.
+
+Harmonizing all waves would take four steps.
+
+1. Repeat `01_zones.R` for each step and resolve the overlaps the tables omit, by deciding which are digitization noise and which are boundary moves.
+2. Estimate resident weights from the census nearest each later wave: 2010 tracts for 2007–2017 and 2000 tracts for 1997–2007, both in `geobr`. For 1977 and 1987 there is no official correspondence, and `geobr`'s tract layers start in 2000, so overlay and area weights may be the only option there.
+3. Estimate job weights from the published tables of the later wave, as for 2023.
+4. Chain the steps toward a single target zoning, multiplying weights along the chain. Errors compound, so each step should keep its own crosswalk and the chained result should be checked against the microdata of each wave.
+
+## Reproducing this analysis
+
+The scripts in `R/` run in order from the odsp-data root, and `run.R` runs them all and then checks the outputs against the numbers in `SPEC.md`. They need the raw POD files under `DATA_ROOT` and download census tracts through `geobr` and `censobr`. See `README.md` for details.

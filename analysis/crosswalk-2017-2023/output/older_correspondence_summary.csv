@@ -1,0 +1,3 @@
+"pair","n_pairs","zones_old","zones_new","old_listed","new_listed","one_to_one","one_to_one_same_code","old_split","split_children","max_children","new_with_several_old","overlay_pairs","overlay_matching_official","overlay_new_with_several_old","overlay_extra_ge_5pct","overlay_extra_ge_10pct","overlay_extra_ge_25pct"
+"1997-2007",460,389,460,389,460,330,12,59,130,4,0,845,460,260,57,26,8
+"2007-2017",517,460,517,460,517,412,63,48,105,4,0,707,517,157,13,3,0
