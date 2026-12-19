@@ -1,0 +1,265 @@
+---
+title: "Stress test of the 2017–2023 São Paulo OD harmonization"
+subtitle: "Geographic reconciliation, coverage, and survey comparability"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    theme: cosmo
+    embed-resources: true
+engine: knitr
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+source("checks.R")
+library(dplyr)
+library(ggplot2)
+audit <- readRDS("audit-results.rds")
+fmt <- scales::label_number(accuracy = 1, big.mark = ",")
+pct <- scales::label_percent(accuracy = 0.1)
+pp <- scales::label_number(accuracy = 0.1, suffix = "%")
+metrics <- c(hh = "Households", pop = "Population", jobs = "Jobs", trips = "Trips")
+partial <- filter(audit$coverage, coverage == "Partly observed")
+missing_residents <- filter(audit$coverage, coverage == "All missing")
+complete <- filter(audit$coverage, coverage == "All observed")
+population_cases <- filter(audit$sensitivity, metric == "pop", !is.na(observed))
+coverage_municipal <- filter(audit$municipal, parents_with_missing_children > 0)
+shown_checks <- mutate(audit$structural, result = if_else(passed, "Pass", "Fail"))
+```
+
+## Verdict
+
+The geographic crosswalk passed `r sum(audit$structural$passed)` of `r nrow(audit$structural)` reconciliation checks. **Use 2017 boundaries for a two-wave panel of additive zone estimates.** Every 2023 zone maps to one 2017 zone in Metrô’s correspondence. The published job and OD trip counts can be aggregated directly. Carry a coverage flag for residents and households. On 2023 boundaries, treat 2017 estimates for split children as modeled allocations.
+
+**The matching table schema is insufficient for a fully harmonized panel.** The 2017 age shares fail a within-zone denominator check. Income bands use different thresholds and price dates. Several survey response codes changed. The actual microdata support a common derived trip-purpose rule and show that the conflicting taxi-priority notes have negligible implications for the regionwide totals in these files.
+
+| Intended use | Verdict |
+|---|---|
+| Regional counts of households, residents, jobs, and internal trips | Reconciles to the published survey estimates in both waves. A survey estimate and a census count refer to different measurements. |
+| Municipal and 2017-zone job counts and OD flows | Geographic accounting passes. Use a consistent workplace and internal-trip universe. Flag thin survey cells. |
+| Municipal and 2017-zone resident or household change | Report the published coverage and a matched complete-area comparison, where available. Eight parent zones contain both observed and unobserved children. |
+| Growth or ranking on split 2023 zones | Model-dependent. Report assumptions and missing 2023 values. For headline trends, use coarser geography. |
+| Age shares, income bands, and individual-level longitudinal change | Rebuild age and income measures from common definitions. The surveys provide repeated cross-sections of dwellings and residents. |
+
+## Source reconciliation
+
+The audit reads the artifacts at `r audit$revision` and parses the original workbooks through a separate code path. It checks every observed household, resident, and job cell against Table 1 and every OD cell against Table 30. The two shipped CSV tables also agree with the geographic tables for these core counts and the age counts and shares. For the 2023 OD matrix, it recodes both origins and destinations and checks both margins again on 2017 geography. The recoded matrix has `r fmt(audit$od_joint_cells)` cells, of which `r fmt(audit$od_nonzero_cells)` contain a positive published flow. The exercise verifies the transformations and accounting in the files. The workbooks and microdata still come from the same survey.
+
+```{r}
+#| label: tbl-totals
+#| tbl-cap: "RMSP totals from the original Table 1 and the local artifacts. Counts are displayed rounded."
+audit$totals |>
+  mutate(
+    metric = unname(metrics[metric]),
+    published = fmt(published), actual = fmt(actual),
+    delta = formatC(delta, format = "e", digits = 1)
+  ) |>
+  knitr::kable(col.names = c("Wave", "Measure", "Published", "Artifact", "Artifact minus published"))
+```
+
+The relative differences implied by these estimates are about **+12.9% households, +2.0% residents, +11.7% jobs, and −15.1% internal trips**. These are changes between published wave estimates, before adjustment for survey composition, sampling precision, or fieldwork calendar.
+
+```{r}
+#| label: tbl-checks
+#| tbl-cap: "Reconciliation checks on the unmodified artifacts."
+knitr::kable(shown_checks[c("check", "observed", "result")], col.names = c("Check", "Observed", "Result"))
+```
+
+Key sets must agree exactly. Allocation weights must sum to one within `1e-12` per parent and match recomputed census and jobs shares within `1e-9`. The zone counts, OD cells, and workbook margins use `1e-6` absolute tolerance on unrounded workbook values. The geometry check compares the official pairs with projected polygon intersections after excluding pieces below 1% of both constituent zones. Every matched child overlaps its official parent by at least `r scales::percent(min(audit$overlap$child_share), accuracy = .001)` of the child’s area. The crosswalk’s zone names match the boundary layers. The audit matches the official correspondence by ID.
+
+## Coverage on common geography
+
+Metrô marks resident estimates as missing in 35 of the 527 zones in 2023. Aggregating to 2017 geography leaves `r complete$zones` parents with estimates for all children, `r partial$zones` with partial coverage, and `r missing_residents$zones` with no estimate. The 2022 census tabulation assigns **`r fmt(missing_residents$census_2022)` residents** to the fully missing parents. The 2017 artifact shows zero residents for those parents. Those zeros cannot establish absence of residents in 2023.
+
+```{r}
+#| label: tbl-coverage
+#| tbl-cap: "Resident coverage on 2017 zones. The 2023 column sums the published values available for each group."
+audit$coverage |>
+  mutate(
+    across(c(population_2017, census_2022, observed_population_2023), ~ if_else(is.na(.x), "Unavailable", fmt(.x))),
+    share_2017 = pct(share_2017)
+  ) |>
+  select(coverage, zones, population_2017, share_2017, census_2022, observed_population_2023) |>
+  knitr::kable(col.names = c(
+    "2023 coverage", "2017 zones", "2017 residents", "Share of 2017 total",
+    "2022 census residents", "2023 observed residents"
+  ))
+```
+
+On the `r complete$zones` fully observed parents, published population increased by `r pct(complete$observed_population_2023 / complete$population_2017 - 1)`. Summing the available values over the whole region gives `r pct(sum(audit$coverage$observed_population_2023, na.rm = TRUE) / sum(audit$coverage$population_2017) - 1)`. The difference is small regionwide and can be large within a municipality.
+
+In Biritiba-Mirim, Salesópolis, Guararema, and Juquitiba, restricting the comparison to fully observed parents removes the entire municipal baseline. In Santa Isabel it removes about a quarter. Published population is nearly flat there, whereas the matched fully observed area grows 6.6%. The latter estimate describes the retained area of Santa Isabel.
+
+```{r}
+#| label: tbl-municipal
+#| tbl-cap: "Municipal resident comparisons where at least one 2017 parent has a missing 2023 child."
+coverage_municipal |>
+  mutate(
+    across(
+      c(baseline_excluded, published_population_growth, comparable_population_growth),
+      ~ if_else(is.finite(.x), pct(.x), "Unavailable")
+    )
+  ) |>
+  select(
+    municipality, parents_with_missing_children, baseline_excluded,
+    published_population_growth, comparable_population_growth
+  ) |>
+  knitr::kable(col.names = c(
+    "Municipality", "Affected parents", "2017 baseline excluded",
+    "Published change", "Matched-area change"
+  ))
+```
+
+Treat partially observed parents as partial counts. On parent 453 in São Bernardo do Campo, treating the missing child as zero gives **−32.7%** parent population change. For child 460, the shipped census weights instead give **+2.2%** relative to its allocated 2017 population. The two calculations cover different areas. The 2023 value for child 461 remains missing. Table 1’s note ties missing household estimates to low-density zones or urban facilities. Jobs remain observed in all 527 zones in the published table.
+
+## Sensitivity on split zones
+
+The forward crosswalk splits 8 parents into 18 children. Its population weights use the point-on-surface assignment of 2022 census tracts. Its job weights use the distribution of 2023 published workplace jobs inside each parent. Both conserve their 2017 parent totals. The jobs comparison uses 2023 job geography to allocate 2017 jobs, so apparent stability in the within-parent distribution can follow directly from the rule.
+
+The audit compares those weights with three alternatives. Tract area allocation divides each census tract’s residents in proportion to its area inside each child, then normalizes within the parent. Zone area allocation uses the share of the parent–child overlap. Main-child allocation sends the full count to the child with the largest census population. The area alternatives assume uniform density within their respective polygons. None observes where the 2017 population lived within each split parent.
+
+```{r}
+#| label: fig-parent-growth
+#| fig-cap: "Population change in the eight split children with observed 2023 estimates. Both census rules allocate the 2017 baseline. All-to-main uses the full parent as the baseline for its largest child."
+#| fig-alt: "Dot plot for eight OD zones. Point-based and tract-area census allocations give similar growth. Allocating everything to the main child reverses the sign in four zones."
+#| fig-width: 8
+#| fig-height: 4.5
+plot_growth <- population_cases |>
+  mutate(label = paste0(zone, " (", child, ")")) |>
+  tidyr::pivot_longer(
+    c(ship_growth, tract_growth, main_growth),
+    names_to = "method", values_to = "growth"
+  ) |>
+  mutate(
+    method = factor(
+      method, levels = c("ship_growth", "tract_growth", "main_growth"),
+      labels = c("Shipped census weights", "Census tract area", "All to main child")
+    ),
+    label = forcats::fct_reorder(label, growth, max)
+  )
+
+ggplot(plot_growth, aes(growth, label, color = method, shape = method)) +
+  geom_vline(xintercept = 0, color = "#94a3b8") +
+  geom_point(size = 3, position = position_dodge(width = .55)) +
+  scale_color_manual(values = c("#164e63", "#0f766e", "#b45309")) +
+  scale_x_continuous(labels = pp) +
+  labs(x = "Estimated 2017–2023 change", y = NULL, color = NULL, shape = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom", panel.grid.minor = element_blank())
+```
+
+Moving from the shipped census points to tract area changes estimated population growth by at most `r round(max(abs(population_cases$ship_growth - population_cases$tract_growth)), 1)` percentage points in the eight observed children. The sign stays the same in all eight. All-to-main reverses the sign in `r sum(population_cases$reverses_main, na.rm = TRUE)`. At Jaguari, published growth shifts from **+25.2%** with the shipped weights to **−19.6%** with all-to-main. Zone area is even more sensitive in some cases. At Marsilac it produces a 539% population increase, compared with 73% under the shipped weights.
+
+```{r}
+#| label: tbl-sensitivity
+#| tbl-cap: "Growth sign reversals relative to the shipped weights. Each cell shows reversals / cases with a defined growth rate under both rules."
+sign_count <- function(base, alternative, reverses) {
+  paste(sum(reverses, na.rm = TRUE), "/", sum(is.finite(base) & is.finite(alternative)))
+}
+audit$sensitivity |>
+  summarise(
+    observed = sum(!is.na(observed)),
+    tract_area = sign_count(ship_growth, tract_growth, reverses_tract),
+    zone_area = sign_count(ship_growth, area_growth, reverses_area),
+    main_child = sign_count(ship_growth, main_growth, reverses_main),
+    .by = metric
+  ) |>
+  mutate(metric = unname(metrics[metric]), tract_area = if_else(metric == "Jobs", "Not applied", tract_area)) |>
+  knitr::kable(col.names = c("Measure", "Observed children", "Census tract area", "Zone area", "Main child"))
+```
+
+```{r}
+#| label: tbl-extremes
+#| tbl-cap: "Children with the largest apparent increase under each rule among cases estimable under both shipped and zone-area rules."
+audit$sensitivity |>
+  filter(is.finite(ship_growth), is.finite(area_growth)) |>
+  summarise(
+    shipped = paste0(zone[which.max(ship_growth)], " (", pp(max(ship_growth)), ")"),
+    zone_area = paste0(zone[which.max(area_growth)], " (", pp(max(area_growth)), ")"),
+    .by = metric
+  ) |>
+  mutate(metric = unname(metrics[metric])) |>
+  knitr::kable(col.names = c("Measure", "Shipped weights", "Zone area"))
+```
+
+The census extract contains 140 tracts intersecting the study area whose representative points lie outside every zone. They contain 22,636 residents, about 0.11% of the combined assigned and unassigned total in the extract. There were no multiply assigned representative points. The extract uses simplified tract boundaries. Point assignment and tract-area allocation both use the same 2022 census, five years after the baseline.
+
+## Questionnaire and definition checks
+
+The review compared Metrô’s 2017 and revised 2023 microdata layouts and the original published table notes. The microdata check below uses trips with a positive expansion weight and both endpoints inside the RMSP zone system. Expanded microdata trip totals match the Table 1 regional totals to within `r formatC(max(abs(audit$trip_definitions$weighted_delta)), format = "e", digits = 1)` trips.
+
+```{r}
+#| label: tbl-definition-check
+#| tbl-cap: "Tests of documented differences using the released trip records. Mixed trips have car and taxi legs and no higher-priority mode (rail, bus, charter, or school transport)."
+audit$trip_definitions |>
+  select(
+    year, records, mixed_car_taxi, mixed_main_car, mixed_main_taxi,
+    mixed_weighted, purpose_disagrees, main_motorcycle_taxi
+  ) |>
+  mutate(across(c(records, mixed_weighted), fmt)) |>
+  knitr::kable(col.names = c(
+    "Wave", "Trip records", "Mixed records", "Main mode car", "Main mode taxi",
+    "Expanded mixed trips", "Purpose mismatches", "Main mode motorcycle taxi"
+  ))
+```
+
+| Measure | Evidence and implication for a panel |
+|---|---|
+| Main mode | The 2017 Table 21 notes (rows 534–536) give taxi priority over car. The 2023 notes (rows 543–545) reverse that rule. The microdata assign car on all four affected 2017 records and on the single 2023 record. The note discrepancy has little scope to explain changes at RMSP scale. Among raw mode codes, 2023 adds motorcycle-taxi passenger at 15 and shifts bicycle, walking, and other from 15–17 to 16–18. Recode by meaning, including when building trip chains. Table 21’s walking definition agrees across waves. Work and school walks count at any length, while other walk purposes require more than 500 metres. |
+| Trip purpose | The 2017 layout lists `MOT_SRES` without residence. The 2023 layout lists residence under `MOTIVO`. In the tested internal trips, both derived fields equal destination purpose unless the destination is home, when they equal the origin purpose. Neither wave records home as the derived purpose in those trips. |
+| Age shares | The artifacts have matching column names. In 2017 all 492 positive-population zones fail the within-zone denominator check, with a median sum of about 0.16 across the three reported age shares on a proportion scale. In 2023 all 492 eligible zones pass on a percentage scale. Recompute each share from age counts on the target geography. Confirm any age cutoffs used in a downstream specification. |
+| Income | Original Table 5 uses thresholds R$ 1,908 / 3,816 / 7,632 / 11,448 for 2017 and R$ 2,640 / 5,280 / 10,560 / 15,840 for 2023. Source price dates are April 2018 and October 2023. The curated 2017 income amounts use January 2021 reais and the curated 2023 amounts use October 2023 reais. Comparable real-income bands require rebinning microdata at fixed real cutoffs. Deflating a published threshold does not recover the count above a different cutoff. |
+| Employment | Job counts describe workplace locations, whereas employed residents are counted by residence. Table 1 includes up to two reported job locations inside the region. The `VINC1` and `VINC2` codes for employers, autonomous workers, liberal professionals, and family workers changed. 2023 splits autonomous workers by CNPJ status. The 2017 coded occupation groups become occupation descriptions in the 2023 layout. Recode employment relationships and occupation before comparing those subgroups. |
+| Trip duration | Both layouts record minutes. The 2017 artifact imports published means, while the 2023 artifact computes trip-weighted means by origin and type from the microdata. Recompute from duration totals and trip weights on a shared universe. The 2023 implementation fills absent combinations with zero, which requires a trip-count check before interpreting a duration. |
+| Race, remote work and study, and pandemic questions | These fields appear in the 2023 layout without directly observed 2017 counterparts in the inspected release. Keep 2017 structurally missing. 2023 also adds sex nonresponse, changes bicycle parking categories, and adds contagion as a walking or cycling response where 2017 used code 8 for other reasons. |
+
+```{r}
+#| label: tbl-age
+#| tbl-cap: "Direct test of shipped age shares against the within-zone age count denominator."
+audit$age_shares |>
+  mutate(median_share_sum = round(median_share_sum, 3)) |>
+  knitr::kable(col.names = c(
+    "Wave", "Eligible zones", "Median reported sum", "Zones with a mismatch", "Expected sum in shipped units"
+  ))
+```
+
+**Fieldwork and weights.** Metrô dates the later fieldwork from August 2023 through May 2024. The released positive-weight internal trips include dates from `r as.character(audit$trip_definitions$earliest_record_date[2])` to `r as.character(audit$trip_definitions$latest_record_date[2])`. These are survey wave labels. Interpretation should account for the calendar and for changes in mobility after the pandemic. Metrô describes its 2023 household income stratification, dwelling pre-listing and substitutions, income imputation, and calibration of trip expansion to operator counts. A precision statement for total trips produced by a zone does not establish the precision of small cells or synthetic split-zone estimates. This audit does not estimate sampling confidence intervals. [Metrô survey page](https://www.metro.sp.gov.br/pesquisa-od/), [2023 technical report, pp. 196–197](https://transparencia.metrosp.com.br/sites/default/files/MetroSP_OD2023_Ebook_V10_compacto.pdf#page=196)
+
+**Documentation limit.** The layout and table comparisons verified coding and published definitions. A complete 2023 interviewer manual was unavailable for a wording and skip-pattern comparison. The 2023 technical report’s direct download returned HTTP 503 during the documentation review, so the sampling observations above use the indexed text of the cited pages. Dwelling, person, and trip identifiers should be treated as within-wave identifiers for the geographic panel.
+
+## Reproduce the audit
+
+Run from the root of the `odsp-data` checkout. Resolve Metrô’s original files using `DATA_ROOT/odsp/raw`. The audit uses the 2022 census tract extract created by `analysis/crosswalk-2017-2023/R/03_census.R`. That upstream step reads the 2022 IBGE basic tract file and simplified São Paulo tract boundaries via `censobr` and `geobr`. On a fresh checkout, generate that extract first. The audit reruns tract assignment from the cached geometries and resident counts.
+
+```sh
+Rscript analysis/stress-test-2017-2023/test-audit.R
+Rscript analysis/stress-test-2017-2023/run.R
+quarto render analysis/stress-test-2017-2023/report.qmd
+```
+
+```{r}
+#| label: tbl-mutations
+#| tbl-cap: "Fault injection against temporary copies of the audited data."
+audit$mutations |>
+  mutate(detected = if_else(detected, "Detected", "Missed")) |>
+  knitr::kable(col.names = c("Mutation", "Result"))
+```
+
+The weight-swap case preserves total allocation by parent. It passes the accounting identity and fails the comparison with census weights. This is the same reason regional totals alone cannot validate a local allocation.
+
+```{r}
+#| label: tbl-inputs
+#| tbl-cap: "Input fingerprints used for this audit."
+audit$manifest |>
+  select(input, file, md5) |>
+  knitr::kable(col.names = c("Role", "Filename", "MD5"))
+```
+
+Sources for the questionnaire review are `LAYOUT OD2017_v1.xlsx` and `Layout_BD_OD2023_190225.xlsx`, the two Table 5 income tables, and the two Table 21 mode tables. The 2017 layout references include trip-purpose rows 205–214, mode rows 219–238, and employment relationship rows 145–152. The 2023 references include trip-purpose rows 244–254, mode rows 259–279, and employment relationship rows 169–177. The revised 19 February 2025 workbook and microdata are used throughout. [Metrô’s official release page](https://www.metro.sp.gov.br/pesquisa-od/)
+
+Compute environment for the audit was `r audit$r_version`, with `r paste(names(audit$versions), audit$versions, collapse = ", ")`. Spatial libraries were `r paste(names(audit$spatial_versions), audit$spatial_versions, collapse = ", ")`.
