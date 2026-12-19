@@ -310,6 +310,7 @@ compare_wave <- function(zones, od, table1, table30, year) {
   survey <- sf::st_drop_geometry(zones) |>
     select(zone = code_zone, all_of(pop_columns))
   reference <- filter(table1, !is.na(zone))
+  zone_keys <- keys_match(survey$zone, reference$zone)
   reference <- reference[match(survey$zone, reference$zone), ]
   official_total <- filter(table1, is.na(zone))
   numeric_cols <- c(pop_columns, "trips")
@@ -345,8 +346,7 @@ compare_wave <- function(zones, od, table1, table30, year) {
     ),
     coverage = tibble::tibble(
       year,
-      zone_keys = !anyDuplicated(survey$zone) &&
-        setequal(survey$zone, reference$zone),
+      zone_keys,
       od_keys = !anyDuplicated(od[c("origin", "destination")]) &&
         nrow(od) == nrow(survey)^2 &&
         setequal(od$origin, survey$zone) &&

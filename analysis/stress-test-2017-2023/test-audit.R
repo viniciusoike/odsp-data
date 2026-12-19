@@ -17,6 +17,13 @@ testthat::test_that("pair checks catch dropped and repeated links", {
   ))
 })
 
+testthat::test_that("key checks catch extra, missing and repeated zones", {
+  testthat::expect_true(keys_match(1:3, 3:1))
+  testthat::expect_false(keys_match(1:3, 1:4))
+  testthat::expect_false(keys_match(1:3, 1:2))
+  testthat::expect_false(keys_match(1:3, c(1, 2, 2, 3)))
+})
+
 testthat::test_that("source weights detect swaps that conserve totals", {
   expected <- crosswalk
   swapped <- crosswalk

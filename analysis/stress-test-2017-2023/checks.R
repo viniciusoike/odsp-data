@@ -11,6 +11,15 @@ pairs_match <- function(actual, expected) {
   )
 }
 
+keys_match <- function(actual, expected) {
+  return(
+    !anyNA(actual) &&
+      !anyDuplicated(actual) &&
+      !anyDuplicated(expected) &&
+      setequal(actual, expected)
+  )
+}
+
 weights_close <- function(crosswalk, columns, tolerance = 1e-12) {
   weights <- as.matrix(crosswalk[columns])
   if (any(!is.finite(weights) | weights < 0 | weights > 1)) {
