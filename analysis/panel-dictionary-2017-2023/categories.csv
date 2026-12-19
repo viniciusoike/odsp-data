@@ -1,0 +1,52 @@
+domain,category,label_en,label_pt,codes_2017,codes_2023,lower,upper,parent_domain,parent
+age_band,age_00_03,0–3,0 a 3 anos,,,0,3,age_group,age_00_14
+age_band,age_04_06,4–6,4 a 6 anos,,,4,6,age_group,age_00_14
+age_band,age_07_10,7–10,7 a 10 anos,,,7,10,age_group,age_00_14
+age_band,age_11_14,11–14,11 a 14 anos,,,11,14,age_group,age_00_14
+age_band,age_15_17,15–17,15 a 17 anos,,,15,17,age_group,age_15_59
+age_band,age_18_22,18–22,18 a 22 anos,,,18,22,age_group,age_15_59
+age_band,age_23_29,23–29,23 a 29 anos,,,23,29,age_group,age_15_59
+age_band,age_30_39,30–39,30 a 39 anos,,,30,39,age_group,age_15_59
+age_band,age_40_49,40–49,40 a 49 anos,,,40,49,age_group,age_15_59
+age_band,age_50_59,50–59,50 a 59 anos,,,50,59,age_group,age_15_59
+age_band,age_60_plus,60+,60 anos ou mais,,,60,,age_group,age_60_plus
+age_group,age_00_14,0–14,0 a 14 anos,,,0,14,,
+age_group,age_15_59,15–59,15 a 59 anos,,,15,59,,
+age_group,age_60_plus,60+,60 anos ou mais,,,60,,,
+income_band,income_1,"Up to R$ 2,640",Até R$ 2.640,,,0,2640,,
+income_band,income_2,"Over R$ 2,640 through R$ 5,280",Acima de R$ 2.640 até R$ 5.280,,,2640,5280,,
+income_band,income_3,"Over R$ 5,280 through R$ 10,560",Acima de R$ 5.280 até R$ 10.560,,,5280,10560,,
+income_band,income_4,"Over R$ 10,560 through R$ 15,840",Acima de R$ 10.560 até R$ 15.840,,,10560,15840,,
+income_band,income_5,"Over R$ 15,840",Acima de R$ 15.840,,,15840,,,
+mode_group,collective,Collective transport,Transporte coletivo,1,1,,,,
+mode_group,individual,Individual transport,Transporte individual,2,2,,,,
+mode_group,walk,Walking,A pé,3,3,,,,
+mode_group,bicycle,Bicycle,Bicicleta,4,4,,,,
+mode_detail,rail,"Metro, train or monorail","Metrô, trem ou monotrilho",1|2|3,1|2|3,,,mode_group,collective
+mode_detail,bus,"Bus, minibus or van","Ônibus, micro-ônibus ou van",4|5|6,4|5|6,,,mode_group,collective
+mode_detail,charter,Charter service,Transporte fretado,7,7,,,mode_group,collective
+mode_detail,school_transport,School transport,Transporte escolar,8,8,,,mode_group,collective
+mode_detail,automobile,Car driver or passenger,Automóvel como condutor ou passageiro,9|10,9|10,,,mode_group,individual
+mode_detail,taxi_ridehail,"Conventional or nonconventional taxi, including ride-hailing","Táxi convencional ou não convencional, incluindo aplicativo",11|12,11|12,,,mode_group,individual
+mode_detail,motorcycle,"Motorcycle, including motorcycle taxi","Motocicleta, incluindo mototáxi",13|14,13|14|15,,,mode_group,individual
+mode_detail,bicycle,Bicycle,Bicicleta,15,16,,,mode_group,bicycle
+mode_detail,walk,Walking,A pé,16,17,,,mode_group,walk
+mode_detail,other,Other recorded main mode,Outro modo principal informado,17,18,,,mode_group,individual
+purpose_group,work,Work,Trabalho,,,,,,
+purpose_group,education,Education,Educação,,,,,,
+purpose_group,other,Other non-home purpose,Outro motivo fora de casa,,,,,,
+purpose_detail,work_industry,Work in industry,Trabalho na indústria,1,1,,,purpose_group,work
+purpose_detail,work_commerce,Work in commerce,Trabalho no comércio,2,2,,,purpose_group,work
+purpose_detail,work_services,Work in services,Trabalho em serviços,3,3,,,purpose_group,work
+purpose_detail,education,School or education,Escola ou educação,4,4,,,purpose_group,education
+purpose_detail,shopping,Shopping,Compras,5,5,,,purpose_group,other
+purpose_detail,health,Health care,Saúde,6,6,,,purpose_group,other
+purpose_detail,leisure_visits,"Recreation, visits or leisure","Recreação, visitas ou lazer",7,7,,,purpose_group,other
+purpose_detail,job_search,Job search,Procura de emprego,9,9,,,purpose_group,other
+purpose_detail,personal,Personal business,Assuntos pessoais,10,10,,,purpose_group,other
+purpose_detail,meal,Meal,Refeição,11,11,,,purpose_group,other
+trip_axis,origin,Trip origin,Origem da viagem,,,,,,
+trip_axis,destination,Trip destination,Destino da viagem,,,,,,
+resident_coverage,all_observed,All constituent zones observed,Todas as zonas componentes observadas,,,,,,
+resident_coverage,partly_observed,Some constituent zones observed,Parte das zonas componentes observada,,,,,,
+resident_coverage,all_missing,No constituent zones observed,Nenhuma zona componente observada,,,,,,

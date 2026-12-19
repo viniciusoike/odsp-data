@@ -1,0 +1,49 @@
+wave,source,check,axis,scope,cells,published_blanks_confirmed_zero,passed,unobserved,source_differences,failed,max_abs_difference
+2017,Tab1,Resident population,residence,zone,517,0,492,25,0,0,1.4551915228366852e-11
+2017,Tab1,Resident population,residence,RMSP,1,0,1,0,0,0,0
+2017,Tab1,Resident income universe,residence,zone,517,0,492,25,0,0,1.4551915228366852e-11
+2017,Tab1,Resident income universe,residence,RMSP,1,0,1,0,0,0,0
+2017,Tab1,Family income universe,residence,zone,517,0,492,25,0,0,7.275957614183426e-12
+2017,Tab1,Family income universe,residence,RMSP,1,0,1,0,0,0,0
+2017,Tab2,Resident age bands,residence,zone,5687,0,5412,275,0,0,3.637978807091713e-12
+2017,Tab2,Resident age bands,residence,RMSP,11,0,11,0,0,0,1.1641532182693481e-10
+2017,Tab2,Resident age groups,residence,zone,1551,0,1476,75,0,0,4.656612873077393e-10
+2017,Tab2,Resident age groups,residence,RMSP,3,0,3,0,0,0,2.3283064365386963e-9
+2017,Tab5,Native resident income bands,residence,zone,2585,0,2460,125,0,0,1.4551915228366852e-11
+2017,Tab5,Native resident income bands,residence,RMSP,5,0,5,0,0,0,1.862645149230957e-9
+2017,Tab21,Detailed trip modes,destination,zone,5170,0,5170,0,0,0,2.0372681319713593e-10
+2017,Tab21,Detailed trip modes,destination,RMSP,10,0,10,0,0,0,1.4901161193847656e-8
+2017,Tab21,Broad trip modes,destination,zone,2068,0,2068,0,0,0,3.346940502524376e-10
+2017,Tab21,Broad trip modes,destination,RMSP,4,0,4,0,0,0,1.1175870895385742e-8
+2017,Tab23,Detailed trip purposes,destination,zone,5170,0,5170,0,0,0,1.4551915228366852e-11
+2017,Tab23,Detailed trip purposes,destination,RMSP,10,0,10,0,0,0,4.656612873077393e-10
+2017,Tab23,Broad trip purposes,destination,zone,1551,0,1551,0,0,0,2.6193447411060333e-10
+2017,Tab23,Broad trip purposes,destination,RMSP,3,0,3,0,0,0,7.450580596923828e-9
+2017,Tab30,Internal trips,origin,zone,517,0,517,0,0,0,1.57160684466362e-9
+2017,Tab30,Internal trips,origin,RMSP,1,0,1,0,0,0,0
+2017,Tab30,Internal trips,destination,zone,517,0,517,0,0,0,1.57160684466362e-9
+2017,Tab30,Internal trips,destination,RMSP,1,0,1,0,0,0,4.470348358154297e-8
+2023,Tab1,Resident population,residence,zone,517,0,492,25,0,0,2.9103830456733704e-11
+2023,Tab1,Resident population,residence,RMSP,1,0,1,0,0,0,0
+2023,Tab1,Resident income universe,residence,zone,517,0,492,25,0,0,2.9103830456733704e-11
+2023,Tab1,Resident income universe,residence,RMSP,1,0,1,0,0,0,0
+2023,Tab1,Family income universe,residence,zone,517,0,492,25,0,0,2.1827872842550278e-10
+2023,Tab1,Family income universe,residence,RMSP,1,0,1,0,0,0,9.313225746154785e-10
+2023,Tab2,Resident age bands,residence,zone,5687,0,5412,275,0,0,3.637978807091713e-12
+2023,Tab2,Resident age bands,residence,RMSP,11,0,11,0,0,0,0
+2023,Tab2,Resident age groups,residence,zone,1551,0,1476,75,0,0,3.2014213502407074e-10
+2023,Tab2,Resident age groups,residence,RMSP,3,0,3,0,0,0,2.7939677238464355e-9
+2023,Tab5,Harmonized resident income bands,residence,zone,2585,0,2432,125,28,0,3567.80439615268
+2023,Tab5,Harmonized resident income bands,residence,RMSP,5,0,0,0,5,0,10359.87505312264
+2023,Tab21,Detailed trip modes,destination,zone,5170,110,5170,0,0,0,1.1641532182693481e-10
+2023,Tab21,Detailed trip modes,destination,RMSP,10,0,10,0,0,0,3.725290298461914e-9
+2023,Tab21,Broad trip modes,destination,zone,2068,44,2068,0,0,0,1.3096723705530167e-10
+2023,Tab21,Broad trip modes,destination,RMSP,4,0,4,0,0,0,1.862645149230957e-9
+2023,Tab23,Detailed trip purposes,destination,zone,5170,110,5170,0,0,0,1.4551915228366852e-11
+2023,Tab23,Detailed trip purposes,destination,RMSP,10,0,10,0,0,0,1.862645149230957e-9
+2023,Tab23,Broad trip purposes,destination,zone,1551,33,1551,0,0,0,1.3096723705530167e-10
+2023,Tab23,Broad trip purposes,destination,RMSP,3,0,3,0,0,0,1.862645149230957e-9
+2023,Tab30,Internal trips,origin,zone,517,0,517,0,0,0,2.0372681319713593e-9
+2023,Tab30,Internal trips,origin,RMSP,1,0,1,0,0,0,7.450580596923828e-9
+2023,Tab30,Internal trips,destination,zone,517,0,517,0,0,0,1.9208528101444244e-9
+2023,Tab30,Internal trips,destination,RMSP,1,0,1,0,0,0,2.2351741790771484e-8
