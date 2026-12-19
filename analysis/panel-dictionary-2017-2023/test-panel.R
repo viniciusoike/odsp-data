@@ -94,3 +94,31 @@ testthat::test_that("trip category blanks require an independent zero margin", {
     "without a confirmed zero"
   )
 })
+
+testthat::test_that("a published difference passes only when it equals the known gap", {
+  expected <- data.frame(
+    code_zone_2017 = c(1L, 1L, 2L, 2L, NA, NA),
+    category = rep(c("low", "high"), 3),
+    published = c(10, 20, 10, 20, 20, 40)
+  )
+  results <- data.frame(
+    code_zone_2017 = c(1L, 1L, 2L, 2L, NA, NA),
+    category = rep(c("low", "high"), 3),
+    observed = c(13, 17, 15, 15, 28, 32)
+  )
+  gap <- data.frame(code_zone_2017 = 1:2, gap = c(3, 3))
+  strict <- cell_check(expected, results, "Tab5", "income", "residence")
+  testthat::expect_true(all(strict$status == "fail"))
+  known <- cell_check(
+    expected,
+    results,
+    "Tab5",
+    "income",
+    "residence",
+    known_gap = gap
+  )
+  testthat::expect_identical(
+    known$status,
+    rep(c("source_difference", "fail", "source_difference"), each = 2)
+  )
+})

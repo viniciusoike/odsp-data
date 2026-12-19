@@ -91,7 +91,7 @@ assemble_wave <- function(records, lookup, coverage, year) {
   person <- unique_residents(
     records,
     "id_pess",
-    c("fe_pess", "idade", "renda_fa")
+    c("fe_pess", "idade", "renda_fa", "cd_renfa")
   )
   family <- unique_residents(records, "id_fam", c("fe_fam", "renda_fa"))
   for (weights in list(person$fe_pess, family$fe_fam)) {

@@ -152,7 +152,7 @@ cell_check <- function(
   check,
   axis,
   tolerance = 1e-4,
-  advisory = FALSE
+  known_gap = NULL
 ) {
   keys <- intersect(names(expected), c("code_zone_2017", "category"))
   ledger <- full_join(expected, results, by = keys, relationship = "one-to-one")
@@ -162,19 +162,36 @@ cell_check <- function(
   if (!"category" %in% keys) {
     ledger$category <- "all"
   }
+  # A zone cell may differ from the source only by that zone's known gap, and
+  # a regional cell only by the sum of its zone differences.
+  has_gap <- !is.null(known_gap)
+  if (!has_gap) {
+    known_gap <- tibble::tibble(code_zone_2017 = integer(), gap = numeric())
+  }
+  ledger <- ledger |>
+    left_join(known_gap, by = "code_zone_2017", relationship = "many-to-one") |>
+    mutate(difference = observed - published) |>
+    mutate(
+      gap = if_else(
+        is.na(code_zone_2017),
+        abs(sum(difference[!is.na(code_zone_2017)], na.rm = TRUE)),
+        gap
+      ),
+      .by = category
+    )
   return(mutate(
     ledger,
     source = .env$source,
     check = .env$check,
     axis = .env$axis,
     scope = if_else(is.na(code_zone_2017), "RMSP", "zone"),
-    difference = observed - published,
     tolerance = .env$tolerance,
     status = case_when(
       is.na(observed) & (is.na(published) | published == 0) ~ "unobserved",
       is.na(observed) | is.na(published) ~ "fail",
       abs(difference) <= tolerance ~ "pass",
-      .env$advisory ~ "source_difference",
+      .env$has_gap & abs(abs(difference) - gap) <= tolerance ~
+        "source_difference",
       TRUE ~ "fail"
     )
   ))
@@ -308,7 +325,13 @@ validate_wave <- function(panel, person, tables, lookup, year) {
       "residence"
     )
     income_check <- "Native resident income bands"
+    income_gap <- NULL
   } else {
+    # The 2023 Table 5 counts families whose income was imputed as the zone
+    # mean (cd_renfa 4) in another band than renda_fa implies.
+    income_gap <- person |>
+      filter(cd_renfa == 4) |>
+      summarise(gap = sum(fe_pess), .by = code_zone_2017)
     observed_income <- measure_categories(
       panel,
       "resident_income_band",
@@ -359,7 +382,7 @@ validate_wave <- function(panel, person, tables, lookup, year) {
       "Tab5",
       income_check,
       "residence",
-      advisory = year == 2023L
+      known_gap = income_gap
     ),
     cell_check(
       published_mode,

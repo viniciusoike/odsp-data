@@ -89,7 +89,7 @@ build_wave <- function(wave) {
   records <- haven::read_sav(
     microdata[[wave]],
     col_select = tidyselect::matches(
-      "^(id_pess|id_fam|zona(_[od])?|fe_pess|fe_fam|fe_via|idade|renda_fa|modoprin|tipvg|motivo_[od])$",
+      "^(id_pess|id_fam|zona(_[od])?|fe_pess|fe_fam|fe_via|idade|renda_fa|cd_renfa|modoprin|tipvg|motivo_[od])$",
       ignore.case = TRUE
     )
   )
