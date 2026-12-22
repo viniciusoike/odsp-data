@@ -1,0 +1,528 @@
+"z17","name_17","z23","name_23","relation","symdiff_share"
+1,"Sé",1,"Sé","unchanged",1.40420470801666e-05
+2,"Parque Dom Pedro",2,"Parque Dom Pedro","unchanged",1.15402326992638e-05
+3,"Praça João Mendes",3,"Praça João Mendes","unchanged",1.68318192846505e-05
+4,"Ladeira da Memória",4,"Ladeira da Memória","unchanged",1.10256689247616e-05
+5,"República",5,"República","unchanged",1.18942509931361e-05
+6,"Santa Ifigênia",6,"Santa Ifigênia","unchanged",1.11220499531061e-05
+7,"Luz",7,"Luz","unchanged",8.68980169474607e-06
+8,"Bom Retiro",8,"Bom Retiro","unchanged",8.33437876232852e-06
+9,"Ponte Pequena",9,"Ponte Pequena","unchanged",8.00088971785928e-06
+10,"Canindé",10,"Canindé","unchanged",9.51532109308526e-06
+11,"Bom Jardim",11,"Bom Jardim","unchanged",1.62475003792179e-05
+12,"Pari",12,"Pari","unchanged",7.75591962566024e-06
+13,"João Teodoro",13,"João Teodoro","unchanged",1.37576821328195e-05
+14,"Oriente",14,"Oriente","unchanged",1.11026847119062e-05
+15,"Bresser",15,"Bresser","unchanged",1.07801451680313e-05
+16,"Brás",16,"Brás","unchanged",9.48386490027386e-06
+17,"Gasômetro",17,"Gasômetro","unchanged",1.21187166167347e-05
+18,"Independência",18,"Independência","unchanged",5.27309249165765e-06
+19,"Cambuci",19,"Cambuci","unchanged",7.29584156225717e-06
+20,"Glicério",20,"Glicério","unchanged",1.00168026248317e-05
+21,"Aclimação",21,"Aclimação","unchanged",9.29891791181983e-06
+22,"Pires da Mota",22,"Pires da Mota","unchanged",1.61795420789328e-05
+23,"Centro Cultural",23,"Centro Cultural","unchanged",2.010305954659e-05
+24,"Liberdade",24,"Liberdade","unchanged",1.1841455203609e-05
+25,"Treze de Maio",25,"Treze de Maio","unchanged",1.74234347052642e-05
+26,"Bexiga",26,"Bexiga","unchanged",1.58623371270218e-05
+27,"Bela Vista",27,"Bela Vista","unchanged",9.28208694792128e-06
+28,"São Carlos do Pinhal",28,"São Carlos do Pinhal","unchanged",1.6583802840246e-05
+29,"Masp",29,"Masp","unchanged",9.68494205525682e-06
+30,"Higienópolis",30,"Higienópolis","unchanged",1.0342319994952e-05
+31,"Vila Buarque",31,"Vila Buarque","unchanged",9.40249801709196e-06
+32,"Consolação",32,"Consolação","unchanged",1.51855272986349e-05
+33,"Pacaembu",33,"Pacaembu","unchanged",1.39726045756827e-05
+34,"FAAP",34,"FAAP","unchanged",1.34442477257448e-05
+35,"Santa Cecília",35,"Santa Cecília","unchanged",6.87109184077888e-06
+36,"Marechal Deodoro",36,"Marechal Deodoro","unchanged",8.25363800488052e-06
+37,"Rudge",37,"Rudge","unchanged",9.71297701054361e-06
+38,"Catumbi",38,"Catumbi","unchanged",1.24267356205979e-05
+39,"Belém",39,"Belém","unchanged",7.37070171437214e-06
+40,"Quarta Parada",40,"Quarta Parada","unchanged",8.41695982072082e-06
+41,"Belenzinho",41,"Belenzinho","unchanged",8.63653034039694e-06
+42,"Celso Garcia",42,"Celso Garcia","unchanged",1.08859824569384e-05
+43,"Mooca",43,"Mooca","unchanged",6.57167897573103e-06
+44,"Alto da Mooca",44,"Alto da Mooca","unchanged",1.10488493310472e-05
+45,"Parque da Mooca",45,"Parque da Mooca","unchanged",5.67659606377467e-06
+46,"Água Rasa",46,"Água Rasa","unchanged",4.98441620575092e-06
+47,"Vila Bertioga",47,"Vila Bertioga","unchanged",7.4314101294151e-06
+48,"Regente Feijó",48,"Regente Feijó","unchanged",6.74894954603937e-06
+49,"Ana Rosa",49,"Ana Rosa","unchanged",9.80173520652601e-06
+50,"Jardim da Glória",50,"Jardim da Glória","unchanged",8.93158796295316e-06
+51,"Chácara Klabin",51,"Chácara Klabin","unchanged",8.67626486484957e-06
+52,"Vila Mariana",52,"Vila Mariana","unchanged",1.39486299592804e-05
+53,"Santa Cruz",53,"Santa Cruz","unchanged",9.90478925146105e-06
+54,"Vila Clementino",54,"Vila Clementino","unchanged",9.74951519719711e-06
+55,"França Pinto",55,"França Pinto","unchanged",8.58097223923393e-06
+56,"Rodrigues Alves",56,"Rodrigues Alves","unchanged",7.37882092128357e-06
+57,"Paraíso",57,"Paraíso","unchanged",9.42199931043175e-06
+58,"Bosque da Saúde",58,"Bosque da Saúde","unchanged",7.1370252078608e-06
+59,"Saúde",59,"Saúde","unchanged",6.51450815171495e-06
+60,"Planalto Paulista",60,"Planalto Paulista","unchanged",6.22423853161706e-06
+61,"Mirandópolis",61,"Mirandópolis","unchanged",6.8128420237917e-06
+62,"Parque Ibirapuera",62,"Parque Ibirapuera","unchanged",5.34346124643292e-06
+63,"Jardim Luzitânia",63,"Jardim Luzitânia","unchanged",8.27680377435188e-06
+64,"Moema",64,"Moema","unchanged",7.22602507552415e-06
+65,"Vila Helena",65,"Vila Helena","unchanged",8.35253013016185e-06
+66,"Bandeirantes",66,"Bandeirantes","unchanged",8.50676790477665e-06
+67,"Vila Nova Conceição",67,"Vila Nova Conceição","unchanged",8.76573550936361e-06
+68,"Chácara Itaim",68,"Chácara Itaim","unchanged",5.93201587997423e-06
+69,"Vila Olímpia",69,"Vila Olímpia","unchanged",1.08121202235561e-05
+70,"Hélio Pelegrino",70,"Hélio Pelegrino","unchanged",8.49737650736908e-06
+71,"Brooklin",71,"Brooklin","unchanged",5.42231106909722e-06
+72,"Vila Cordeiro",72,"Vila Cordeiro","unchanged",6.03587917222115e-06
+73,"Berrini",73,"Berrini","unchanged",7.91901453205368e-06
+74,"Campinas",74,"Campinas","unchanged",1.66920241483244e-05
+75,"Pamplona",75,"Pamplona","unchanged",1.54592997330186e-05
+76,"Jardins",76,"Jardins","unchanged",5.91921576981317e-06
+77,"Clínicas",77,"Clínicas","unchanged",8.41084588009338e-06
+78,"Oscar Freire",78,"Oscar Freire","unchanged",1.0576716189531e-05
+79,"Trianon",79,"Trianon","unchanged",1.38744554925878e-05
+80,"Jardim Paulistano",80,"Jardim Paulistano","unchanged",9.93550511482848e-06
+81,"Jardim Europa",81,"Jardim Europa","unchanged",4.83347708712786e-06
+82,"Pinheiros",82,"Pinheiros","unchanged",5.72150030931993e-06
+83,"Vila Madalena",83,"Vila Madalena","unchanged",7.26379258102571e-06
+84,"PUC",84,"PUC","unchanged",1.31201352989603e-05
+85,"Cardoso de Almeida",85,"Cardoso de Almeida","unchanged",1.39308952788751e-05
+86,"Zequinha de Abreu",86,"Zequinha de Abreu","unchanged",1.65814677890833e-05
+87,"Sumaré",87,"Sumaré","unchanged",8.45759582269585e-06
+88,"Perdizes",88,"Perdizes","unchanged",6.54393227542118e-06
+89,"Vila Anglo Brasileira",89,"Vila Anglo Brasileira","unchanged",1.16205778476624e-05
+90,"Pompéia",90,"Pompéia","unchanged",1.43776097268384e-05
+91,"Santa Marina",91,"Santa Marina","unchanged",4.09413651458729e-06
+92,"Barra Funda",92,"Barra Funda","unchanged",8.05634955024596e-06
+93,"Francisco Matarazzo",93,"Francisco Matarazzo","unchanged",9.37585174406789e-06
+94,"Água Branca",94,"Água Branca","unchanged",1.27705101517506e-05
+95,"Vila Beatriz",95,"Vila Beatriz","unchanged",7.26572072677839e-06
+96,"Alto de Pinheiros",96,"Alto de Pinheiros","unchanged",6.95846929275245e-06
+97,"Boaçava",97,"Boaçava","unchanged",4.5823266123789e-06
+98,"Vila Anastácio",98,"Vila Anastácio","unchanged",6.88225954096544e-06
+99,"Lapa de Baixo",99,"Lapa de Baixo","unchanged",5.66770676683192e-06
+100,"Lapa",100,"Lapa","unchanged",6.92772546422166e-06
+101,"Vila Ipojuca",101,"Vila Ipojuca","unchanged",7.40547534694331e-06
+102,"Alto da Lapa",102,"Alto da Lapa","unchanged",7.70289150208694e-06
+103,"Gavião Peixoto",103,"Gavião Peixoto","unchanged",1.37871592542575e-05
+104,"Bela Aliança",104,"Bela Aliança","unchanged",1.26679058670214e-05
+105,"Vila Hamburguesa",105,"Vila Hamburguesa","unchanged",7.32288567610364e-06
+106,"CEASA",106,"CEASA","unchanged",5.51860900172215e-06
+107,"Vila Leopoldina",107,"Vila Leopoldina","unchanged",8.26133074268945e-06
+108,"Emissário",108,"Emissário","unchanged",8.02646999596919e-06
+109,"Vila Zatt",109,"Vila Zatt","unchanged",3.25450548749673e-06
+110,"Pirituba",110,"Pirituba","unchanged",4.12614573642173e-06
+111,"São Domingos",111,"São Domingos","unchanged",3.85681219357055e-06
+112,"Jardim Mutinga",112,"Jardim Mutinga","unchanged",5.3354135148189e-06
+113,"Vila Jaguara",113,"Vila Jaguara","unchanged",5.70373168426713e-06
+114,"Parque do Jaraguá",114,"Parque do Jaraguá","unchanged",5.07221542362953e-06
+115,"Nova Jaraguá",115,"Nova Jaraguá","unchanged",4.84442688785776e-06
+116,"Parada de Taipas",116,"Parada de Taipas","unchanged",2.98385926927234e-06
+117,"Parque Morro Doce",117,"Parque Morro Doce","unchanged",2.94911268361388e-06
+118,"Anhanguera",118,"Anhanguera","unchanged",3.15823169818856e-06
+119,"Perus",119,"Perus","unchanged",2.42193629504558e-06
+120,"Vista Alegre",120,"Vista Alegre","unchanged",4.0636945329543e-06
+121,"Jardim Damasceno",121,"Jardim Damasceno","unchanged",5.12741203130816e-06
+122,"Vila Souza",122,"Vila Souza","unchanged",8.57845963504137e-06
+123,"Vila Terezinha",123,"Vila Terezinha","unchanged",6.24357964283192e-06
+124,"Brasilândia",124,"Brasilândia","unchanged",7.16222508497774e-06
+125,"Vila Morro Grande",125,"Vila Morro Grande","unchanged",5.26486507751135e-06
+126,"Itaberaba",126,"Itaberaba","unchanged",9.90893764652169e-06
+127,"Freguesia do Ó",127,"Freguesia do Ó","unchanged",4.55334464465379e-06
+128,"Carandiru",128,"Carandiru","unchanged",1.74977215195058e-05
+129,"Santana",129,"Santana","unchanged",1.66019378754125e-05
+130,"Zaki Narchi",130,"Zaki Narchi","unchanged",1.18204365691256e-05
+131,"Tietê",131,"Tietê","unchanged",1.03824563428667e-05
+132,"Parque Anhembi",132,"Parque Anhembi","unchanged",5.67328825909094e-06
+133,"Alfredo Pujol",133,"Alfredo Pujol","unchanged",8.63009074255669e-06
+134,"Santa Terezinha",134,"Santa Terezinha","unchanged",6.78636067858462e-06
+135,"Jardim São Paulo",135,"Jardim São Paulo","unchanged",6.44431486233595e-06
+136,"Casa Verde",136,"Casa Verde","unchanged",4.64951677713523e-06
+137,"Parque Peruche",137,"Parque Peruche","unchanged",4.85570739514128e-06
+138,"Limão",138,"Limão","unchanged",6.21727813240109e-06
+139,"Jardim Primavera",139,"Jardim Primavera","unchanged",8.01512935093067e-06
+140,"Vila Santa Maria",140,"Vila Santa Maria","unchanged",5.66191937260129e-06
+141,"Cachoeirinha",141,"Cachoeirinha","unchanged",4.99109411034627e-06
+142,"Jardim Peri",142,"Jardim Peri","unchanged",5.8583467898821e-06
+143,"Reserva da Cantareira",143,"Reserva da Cantareira","unchanged",6.4573115396027e-06
+144,"Mandaqui",144,"Mandaqui","unchanged",3.99109297445891e-06
+145,"Horto Florestal",145,"Horto Florestal","unchanged",6.25392920002941e-06
+146,"ETA Guaraú",146,"ETA Guaraú","unchanged",5.19845627103026e-06
+147,"Parque Palmas do Tremembé",147,"Parque Palmas do Tremembé","unchanged",4.71496048972449e-06
+148,"Tremembé",148,"Tremembé","unchanged",5.08827732308576e-06
+149,"Cantareira",149,"Cantareira","unchanged",3.19346564113967e-06
+150,"Jardim das Pedras",150,"Jardim das Pedras","unchanged",3.23314287405726e-06
+151,"Jardim Guapira",151,"Jardim Guapira","unchanged",4.53674816588833e-06
+152,"Parada Inglesa",152,"Parada Inglesa","unchanged",7.29141375402456e-06
+153,"Tucuruvi",153,"Tucuruvi","unchanged",5.7156874223379e-06
+154,"Vila Gustavo",154,"Vila Gustavo","unchanged",5.11896777296086e-06
+155,"Cohab Jova Rural",155,"Cohab Jova Real","unchanged",8.66851899301992e-06
+156,"Jaçanã",156,"Jaçanã","unchanged",5.73680712735645e-06
+157,"Parque Edu Chaves",157,"Parque Edu Chaves","unchanged",1.03061730178301e-05
+158,"Vila Medeiros",158,"Vila Medeiros","unchanged",4.78795857225254e-06
+159,"Jardim Brasil",159,"Jardim Brasil","unchanged",4.33711252920957e-06
+160,"Jardim Japão",160,"Jardim Japão","unchanged",4.65261253385932e-06
+161,"Parque Novo Mundo",161,"Parque Novo Mundo","unchanged",3.60344511672463e-06
+162,"Vila Maria",162,"Vila Maria","unchanged",6.56384171340002e-06
+163,"Vila Isolina Mazzei",163,"Vila Isolina Mazzei","unchanged",4.85592953552987e-06
+164,"Vila Guilherme",164,"Vila Guilherme","unchanged",7.74086122336091e-06
+165,"Coroa",165,"Coroa","unchanged",7.68220499177678e-06
+166,"Gomes Cardim",166,"Gomes Cardim","unchanged",5.61901389366173e-06
+167,"Tatuapé",167,"Tatuapé","unchanged",7.31468879068024e-06
+168,"Chácara do Piqueri",168,"Chácara do Piqueri","unchanged",6.36086143884407e-06
+169,"Parque São Jorge",169,"Parque São Jorge","unchanged",6.01799794977502e-06
+170,"Penha",170,"Penha","unchanged",4.4528031670816e-06
+171,"Tiquatira",171,"Tiquatira","unchanged",5.86336977997353e-06
+172,"Vila Esperança",172,"Vila Esperança","unchanged",6.12443993557029e-06
+173,"Vila Ré",173,"Vila Ré","unchanged",6.40021746657493e-06
+174,"Rui Barbosa",174,"Rui Barbosa","unchanged",6.5392981056776e-06
+175,"Estação Eng. Goulart",175,"Estação Eng. Goulart","unchanged",7.0628581395829e-06
+176,"Cangaíba",176,"Cangaíba","unchanged",5.06916415795501e-06
+177,"Parque Ecológico do Tietê",177,"Parque Ecológico do Tietê","unchanged",5.63793493558917e-06
+178,"USP Leste I",178,"USP Leste I","unchanged",1.4109129244133e-05
+179,"USP Leste II",179,"USP Leste II","unchanged",1.42716305130484e-05
+180,"Ermelino Matarazzo",180,"Ermelino Matarazzo","unchanged",5.32936451248865e-06
+181,"Parque Buturussu",181,"Parque Buturussu","unchanged",5.15540956993293e-06
+182,"Ponte Rasa",182,"Ponte Rasa","unchanged",5.32403685640908e-06
+183,"Burgo Paulista",183,"Burgo Paulista","unchanged",5.8015551364081e-06
+184,"Limoeiro",184,"Limoeiro","unchanged",7.44407246876358e-06
+185,"Laranja da China",185,"Laranja da China","unchanged",9.14837694532936e-06
+186,"Pedro José Nunes",186,"Pedro José Nunes","unchanged",1.08173261776345e-05
+187,"Parque Cruzeiro do Sul",187,"Parque Cruzeiro do Sul","unchanged",5.74597720944234e-06
+188,"Vila Jacuí",188,"Vila Jacuí","unchanged",6.35361974383133e-06
+189,"Parada XV",189,"Parada XV","unchanged",5.63132022216391e-06
+190,"Itaquera",190,"Itaquera","unchanged",6.39039368638296e-06
+191,"Arena Corinthians",191,"Arena Corinthians","unchanged",7.16899879408978e-06
+192,"Vila Campanela",192,"Vila Campanela","unchanged",5.94423402910507e-06
+193,"Araucárias",193,"Araucárias","unchanged",8.25350037245741e-06
+194,"Parque Guarani",194,"Parque Guarani","unchanged",1.10098253590834e-05
+195,"Rio Verde",195,"Rio Verde","unchanged",6.08404204865007e-06
+196,"Saudade",196,"Saudade","unchanged",6.47674413129684e-06
+197,"São Miguel Paulista",197,"São Miguel Paulista","unchanged",7.47629680906629e-06
+198,"Cidade Nitro-Operária",198,"Cidade Nitro-Operária","unchanged",5.20535638333735e-06
+199,"Jardim Helena",199,"Jardim Helena","unchanged",4.63086157357696e-06
+200,"Jardim Romano",200,"Jardim Romano","unchanged",8.81139970401532e-06
+201,"Vila Curuçá",201,"Vila Curuçá","unchanged",5.17933721300212e-06
+202,"Jardim Robru",202,"Jardim Robru","unchanged",5.26611370008188e-06
+203,"Lajeado",203,"Lageado","unchanged",5.10718434455221e-06
+204,"Fábrica Bandeirantes",204,"Fábrica Bandeirantes","unchanged",5.05675190883081e-06
+205,"Fazenda Itaim",205,"Fazenda Itaim","unchanged",6.18148789482309e-06
+206,"Itaim Paulista",206,"Itaim Paulista","unchanged",5.13174779505614e-06
+207,"Jardim das Oliveiras",207,"Jardim das Oliveiras","unchanged",4.62422747432065e-06
+208,"Vila Califórnia",208,"Vila Califórnia","unchanged",5.08347469554767e-06
+209,"Vila Carrão",209,"Vila Carrão","unchanged",4.82805001998315e-06
+210,"Jardim Anália Franco",210,"Jardim Anália Franco","unchanged",5.0168018393528e-06
+211,"Vila Formosa",211,"Vila Formosa","unchanged",5.55396436520249e-06
+212,"Barreira Grande",212,"Barreira Grande","unchanged",7.58644851904575e-06
+213,"Aricanduva",213,"Aricanduva","unchanged",4.97059890361487e-06
+214,"Frei Mont'Alverne",214,"Frei Mont'Alverne","unchanged",7.16699881322009e-06
+215,"Vila Matilde",215,"Vila Matilde","unchanged",6.21670848775806e-06
+216,"Cidade Patriarca",216,"Cidade Patriarca","unchanged",4.72403471497019e-06
+217,"Cidade A.E.Carvalho",217,"Cidade A.E.Carvalho","unchanged",6.3018330274096e-06
+218,"Artur Alvim",218,"Artur Alvim","unchanged",5.75094893253201e-06
+219,"Cidade Líder",219,"Cidade Líder","unchanged",6.43309958545537e-06
+220,"Santa Marcelina",220,"Santa Marcelina","unchanged",6.44897352906118e-06
+221,"Parque Savoy",221,"Parque Savoy","unchanged",5.03031739746398e-06
+222,"Vila Carmosina",222,"Vila Carmosina","unchanged",7.31936328624023e-06
+223,"Fazenda Caguaçu",223,"Fazenda Caguaçu","unchanged",5.5006538926344e-06
+224,"Parque do Carmo",224,"Parque do Carmo","unchanged",4.32951105993261e-06
+225,"Gleba do Pêssego",225,"Gleba do Pêssego","unchanged",3.14876907617833e-06
+226,"José Bonifácio",226,"José Bonifácio","unchanged",4.478350493353e-06
+227,"Guaianases",227,"Guaianases","unchanged",4.73609829009493e-06
+228,"Juscelino Kubitschek",228,"Juscelino Kubitschek","unchanged",5.61781540141473e-06
+229,"Cidade Tiradentes",229,"Cidade Tiradentes","unchanged",3.69264536045897e-06
+230,"Santa Etelvina",230,"Santa Etelvina","unchanged",5.61214638594006e-06
+231,"Terceira Divisão",231,"Terceira Divisão","unchanged",3.26783483852335e-06
+232,"Iguatemi",232,"Iguatemi","unchanged",4.67054857473906e-06
+233,"Sítio Carrãozinho",233,"Sítio Carrãozinho","unchanged",5.72049272972168e-06
+234,"Parque São Rafael",234,"Parque São Rafael","unchanged",3.35219929896294e-06
+235,"Rodolfo Pirani",235,"Rodolfo Pirani","unchanged",5.16215267552269e-06
+236,"Ipiranga",236,"Ipiranga","unchanged",9.96276841201847e-06
+237,"Sacomã",237,"Sacomã","unchanged",9.6698819282431e-06
+238,"Alto do Ipiranga",238,"Alto do Ipiranga","unchanged",7.65687484649603e-06
+239,"Vila São José",239,"Vila São José","unchanged",5.49354588000515e-06
+240,"Vila Monumento",240,"Vila Monumento","unchanged",8.32128447041898e-06
+241,"Vila Independência",241,"Vila Independência","unchanged",1.09167486390621e-05
+242,"Vila Carioca",242,"Vila Carioca","unchanged",5.69904531815462e-06
+243,"Moinho Velho",243,"Moinho Velho","unchanged",4.87663063385192e-06
+244,"Vila Heliópolis",244,"Vila Heliópolis","unchanged",7.49856688562309e-06
+245,"São João Clímaco",245,"São João Clímaco","unchanged",6.51655700651684e-06
+246,"Anchieta",246,"Anchieta","unchanged",6.10682518709351e-06
+247,"Vila das Mercês",247,"Vila das Mercês","unchanged",4.94579642623009e-06
+248,"Parque do Estado",248,"Parque do Estado","unchanged",5.80512339117338e-06
+249,"Água Funda",249,"Água Funda","unchanged",6.38926433271633e-06
+250,"Jardim da Saúde",250,"Jardim da Saúde","unchanged",6.98116552622303e-06
+251,"Vila Gumercindo",251,"Vila Gumercindo","unchanged",8.13879979304952e-06
+252,"Jardim Previdência",252,"Jardim Previdência","unchanged",7.5596972578015e-06
+253,"Tamanduateí",253,"Tamanduateí","unchanged",1.29225276810975e-05
+254,"Orfanato",254,"Orfanato","unchanged",5.51203983659744e-06
+255,"Vila Zelina",255,"Vila Zelina","unchanged",4.40988369006216e-06
+256,"Linhas Corrente",256,"Linhas Corrente","unchanged",5.92201024347402e-06
+257,"Vila Ema",257,"Vila Ema","unchanged",5.62303424203753e-06
+258,"Parque São Lucas",258,"Parque São Lucas","unchanged",4.61572294001315e-06
+259,"Vila Cardoso Franco",259,"Vila Cardoso Franco","unchanged",8.29125271748523e-06
+260,"Parque Santa Madalena",260,"Parque Santa Madalena","unchanged",7.26604145745302e-06
+261,"Jardim Colorado",261,"Jardim Colorado","unchanged",5.81703005264762e-06
+262,"Teotônio Vilela",262,"Teotônio Vilela","unchanged",6.00669010322203e-06
+263,"Fazenda da Juta",263,"Fazenda da Juta","unchanged",6.32532237992354e-06
+264,"São Mateus",264,"São Mateus","unchanged",6.74241676418753e-06
+265,"Cidade IV Centenário",265,"Cidade IV Centenário","unchanged",5.68026486621276e-06
+266,"Rio Claro",266,"Rio Claro","unchanged",1.06025438571618e-05
+267,"Cidade Satélite",267,"Cidade Satélite","unchanged",5.26406612352481e-06
+268,"Joaquim Nabuco",268,"Joaquim Nabuco","unchanged",7.82404640746161e-06
+269,"Vieira de Moraes",269,"Vieira de Moraes","unchanged",7.06357543792411e-06
+270,"Campo Belo",270,"Campo Belo","unchanged",8.86810151769139e-06
+271,"Congonhas",271,"Congonhas","unchanged",8.22409221755628e-06
+272,"Jardim Aeroporto",272,"Jardim Aeroporto","unchanged",7.64408153124153e-06
+273,"Vila Santa Catarina",273,"Vila Santa Catarina","unchanged",5.66920267719702e-06
+274,"Jabaquara",274,"Jabaquara","unchanged",6.57049706204351e-06
+275,"Cidade Vargas",275,"Cidade Vargas","unchanged",6.78030002183503e-06
+276,"Jardim Bom Clima",276,"Jardim Bom Clima","unchanged",6.22265750116716e-06
+277,"Cupecê",277,"Cupecê","unchanged",5.14605297861254e-06
+278,"Jardim Miriam",278,"Jardim Miriam","unchanged",4.57544650371775e-06
+279,"Vila Missionária",279,"Vila Missionária","unchanged",0.000125934345959218
+280,"Jurubatuba",280,"Jurubatuba","unchanged",3.96868750891927e-06
+281,"Vila São Pedro",281,"Vila São Pedro","unchanged",4.92952462087294e-06
+282,"Campo Grande",282,"Campo Grande","unchanged",0.000136362626361778
+283,"Vila Sabará",283,"Vila Sabará","unchanged",6.81525149151306e-06
+284,"Mar Paulista",284,"Mar Paulista","unchanged",4.42271402729446e-06
+285,"Pedreira",285,"Pedreira","unchanged",2.88510723238727e-06
+286,"Vila Socorro",286,"Vila Socorro","unchanged",6.2005408899421e-06
+287,"Parque Interlagos",287,"Parque Interlagos","unchanged",3.06161750866303e-06
+288,"Jardim Represa",288,"Jardim Represa","unchanged",4.45328753891281e-06
+289,"Rio Bonito",289,"Rio Bonito","unchanged",4.80033842402267e-06
+290,"SESC Interlagos",290,"SESC Interlagos","unchanged",3.10696049115015e-06
+291,"Jardim Presidente",291,"Jardim Presidente","unchanged",5.24580157542559e-06
+292,"Vila Natal",292,"Vila Natal","unchanged",4.98251341924861e-06
+293,"Grajaú",293,"Grajaú","unchanged",4.47504775419705e-06
+294,"Cocaia",294,"Cocaia","unchanged",2.81117205857221e-06
+295,"Belmira Marin",295,"Belmira Marin","unchanged",2.99766216374713e-06
+296,"Bororé",296,"Bororé","unchanged",1.37847304722809e-06
+297,"Jaceguava",297,"Jaceguava","unchanged",2.23528389245258e-06
+298,"Parelheiros",298,"Parelheiros","unchanged",1.27688440534899e-06
+299,"Marsilac",299,"Marsilac","split",NA
+299,"Marsilac",300,"Jardim Emburá","split",NA
+300,"Granja Julieta",301,"Granja Julieta","renumbered",3.83811102880357e-06
+301,"Chácara Flora",302,"Chácara Flora","renumbered",4.80451519941025e-06
+302,"Santo Amaro",303,"Santo Amaro","renumbered",5.22406079256936e-06
+303,"Vila Miranda",304,"Vila Miranda","renumbered",4.78394083531327e-06
+304,"Jardim São Luís",305,"Jardim São Luís","renumbered",4.9841206852969e-06
+305,"Centro Empresarial",306,"Centro Empresarial","renumbered",4.02560547862874e-06
+306,"Guarapiranga",307,"Guarapiranga","renumbered",2.3989689313761e-06
+307,"Jardim Capela",308,"Jardim Capela","renumbered",2.3472334355177e-06
+308,"Riviera",309,"Riviera","renumbered",3.9541917582074e-06
+309,"Jardim Turquesa",310,"Jardim Turquesa","renumbered",7.31423091288308e-06
+310,"Morro do Índio",311,"Morro do Índio","renumbered",9.11349204012553e-06
+311,"Jardim Ângela",312,"Jardim Ângela","renumbered",4.76094268432576e-06
+312,"Capão Redondo",313,"Capão Redondo","renumbered",7.29894718322513e-06
+313,"Jardim Sônia Ingá",314,"Jardim Sônia Ingá","renumbered",8.35080031231995e-06
+314,"Adventista",315,"Adventista","renumbered",5.16949142854414e-06
+315,"Parque Fernanda",316,"Parque Fernanda","renumbered",5.19084788818357e-06
+316,"Morumbi",317,"Morumbi","renumbered",6.37886650222106e-06
+317,"Jóquei Clube",318,"Jóquei Clube","renumbered",5.17962695933639e-06
+318,"Fazenda Morumbi",319,"Fazenda Morumbi","renumbered",5.70829798901921e-06
+319,"Real Parque",320,"Real Parque","renumbered",6.99350651984153e-06
+320,"Paraisópolis",321,"Paraisópolis","renumbered",5.93521421600035e-06
+321,"Jardim Vitória Régia",322,"Jardim Vitória Régia","renumbered",5.30398542529283e-06
+322,"Vila Suzana",323,"Vila Suzana","renumbered",7.24682679808507e-06
+323,"Parque Arariba",324,"Parque Arariba","renumbered",7.44219873474814e-06
+324,"Jardim Mitsutani",325,"Jardim Mitsutani","renumbered",5.71851261392807e-06
+325,"Pirajussara",326,"Pirajussara","renumbered",7.8422561887375e-06
+326,"Jardim Umarizal",327,"Jardim Umarizal","renumbered",6.60861468157741e-06
+327,"Portal do Morumbi",328,"Portal do Morumbi","renumbered",9.22849983187764e-06
+328,"Jardim Jussara",329,"Jardim Jussara","renumbered",7.13284977224447e-06
+329,"Vila Sônia",330,"Vila Sônia","renumbered",5.62634838968872e-06
+330,"Jardim Maria do Carmo",331,"Jardim Maria do Carmo","renumbered",6.03029973375859e-06
+331,"Jardim Cambará",332,"Jardim Cambará","renumbered",5.50461073638396e-06
+332,"Jardim João XXIII",333,"Jardim João XXIII","renumbered",4.92597169072745e-06
+333,"Raposo Tavares",334,"Raposo Tavares","renumbered",7.1412205314263e-06
+334,"Rio Pequeno",335,"Rio Pequeno","renumbered",6.21084734039931e-06
+335,"Jardim Ester Yolanda",336,"Jardim Ester Yolanda","renumbered",5.69576643815453e-06
+336,"Jardim Adalgiza",337,"Jardim Adalgiza","renumbered",6.44736535684548e-06
+337,"Parque Continental",338,"Parque Continental","renumbered",8.42380790751058e-06
+338,"Jaguaré",339,"Jaguaré","renumbered",5.66935899702148e-06
+339,"Cidade Universitária",340,"Cidade Universitária","renumbered",4.27559533675155e-06
+340,"Butantã",341,"Butantã","renumbered",8.54311929819629e-06
+341,"Jardim Caxingui",342,"Jardim Caxingui","renumbered",5.59765301477709e-06
+342,"Jardim Bonfiglioli",343,"Jardim Bonfiglioli","renumbered",6.97761254392711e-06
+343,"Melhoramentos",344,"Melhoramentos","renumbered",2.3425471280224e-06
+344,"Caieiras",345,"Caieiras","renumbered",2.24211071782923e-06
+345,"Serpa",346,"Serpa","renumbered",3.53798539549817e-06
+346,"Santa Inês",347,"Santa Inês","renumbered",1.92142330941348e-06
+347,"Cajamar",348,"Cajamar","renumbered",1.82909636092327e-06
+348,"Jordanésia",349,"Jordanésia","renumbered",1.77140423600277e-06
+349,"Cristais",350,"Cristais","renumbered",1.69062611384896e-06
+350,"Baltazar Fidélis",351,"Baltazar Fidélis","renumbered",2.12441741023238e-06
+351,"Franco da Rocha",352,"Franco da Rocha","renumbered",3.10003268407854e-06
+352,"Parque do Juqueri",353,"Parque do Juqueri","renumbered",2.24124799268721e-06
+353,"Palmares",354,"Palmares","renumbered",2.66448782943575e-06
+354,"Sete Voltas",355,"Sete Voltas","renumbered",4.7576038768915e-06
+355,"Afonso Moreno",356,"Afonso Moreno","renumbered",3.99309546000463e-06
+356,"Francisco Morato",357,"Francisco Morato","renumbered",3.46680162826588e-06
+357,"Cascatas",358,"Cascatas","renumbered",3.87899101483234e-06
+358,"Mairiporã",359,"Mairiporã","renumbered",2.03257413662525e-06
+359,"Paiva Castro",360,"Paiva Castro","renumbered",1.28810662766056e-06
+360,"Colinas",361,"Colinas","renumbered",1.74418992458436e-06
+361,"Pirucaia",362,"Pirucaia","renumbered",1.12859036602116e-06
+362,"Guarulhos",363,"Guarulhos","renumbered",1.04673095680777e-05
+363,"Macedo",364,"Macedo","renumbered",6.08653215422654e-06
+364,"Cumbica",365,"Cumbica","renumbered",4.12668822209629e-06
+365,"Várzea do Palácio",366,"Várzea do Palácio","renumbered",5.26453974803935e-06
+366,"Ponte Grande",367,"Ponte Grande","renumbered",3.99168742958878e-06
+367,"Gopouva",368,"Gopouva","renumbered",7.31849936385962e-06
+368,"Vila São Rafael",369,"Vila São Rafael","renumbered",5.2257019683393e-06
+369,"Vila Rosália",370,"Vila Rosália","renumbered",5.59555646093673e-06
+370,"André Luiz",371,"André Luiz","renumbered",5.694030895451e-06
+371,"Jardim Santa Clara",372,"Jardim Santa Clara","renumbered",6.12911289450835e-06
+372,"Parque CECAP",373,"Parque CECAP","renumbered",5.96911927461624e-06
+373,"Taboão",374,"Taboão","renumbered",3.88524913226582e-06
+374,"Aeroporto",375,"Aeroporto","renumbered",2.84706385659459e-06
+375,"Jardim Presidente Dutra",376,"Jardim Presidente Dutra","renumbered",4.27260671122142e-06
+376,"Baquirivu",377,"Baquirivu","renumbered",3.93872860253297e-06
+377,"Água Chata",378,"Água Chata","renumbered",3.00910585009128e-06
+378,"Pimentas",379,"Pimentas","renumbered",2.52011733196354e-06
+379,"Cabuçu",380,"Cabuçu","renumbered",4.18840366371283e-06
+380,"Invernada",381,"Invernada","renumbered",3.03628328819225e-06
+381,"Morro dos Macacos",382,"Morro dos Macacos","renumbered",2.19891988652984e-06
+382,"Chácaras Bananal",383,"Chácaras Bananal","renumbered",2.86201222076328e-06
+383,"Estrada de Nazaré Paulista",384,"Estrada de Nazaré Paulista","renumbered",3.34338564124339e-06
+384,"Água Azul",385,"Água Azul","renumbered",2.02844496038418e-06
+385,"Vasconcelândia",386,"Vasconcelândia","renumbered",1.39297272908647e-06
+386,"Arujazinho",387,"Arujazinho","renumbered",1.89261360793076e-06
+387,"Arujá",388,"Arujá","renumbered",2.4445264693037e-06
+388,"Fazenda Velha",389,"Fazenda Velha","renumbered",2.22692518559222e-06
+389,"Santa Isabel",390,"Santa Isabel","renumbered",2.22333171039576e-06
+390,"Jaguari",391,"Jaguari","split",NA
+390,"Jaguari",392,"Barroca Funda","split",NA
+390,"Jaguari",393,"Monte Negro","split",NA
+391,"Ferraz de Vasconcelos",394,"Ferraz de Vasconcelos","renumbered",3.67228590599777e-06
+392,"Paiol Velho",395,"Paiol Velho","renumbered",4.22265331091287e-06
+393,"Santos Dumont",396,"Santos Dumont","renumbered",3.47688630612784e-06
+394,"Jardim São José",397,"Jardim São José","renumbered",5.09056040119814e-06
+395,"Poá",398,"Poá","renumbered",2.60852159209352e-06
+396,"Itaquaquecetuba",399,"Itaquaquecetuba","renumbered",3.68039961015639e-06
+397,"Quinta da Boa Vista",400,"Quinta da Boa Vista","renumbered",3.46887349875816e-06
+398,"Bonsucesso",401,"Bonsucesso","renumbered",2.17728461505311e-06
+399,"Pinheirinho",402,"Pinheirinho","renumbered",2.57642516597665e-06
+400,"Miguel Badra",403,"Miguel Badra","renumbered",1.81658123873936e-06
+401,"Suzano",404,"Suzano","renumbered",1.94804022607401e-06
+402,"Guaió",405,"Guaió","renumbered",1.35198916417943e-06
+403,"Ouro Fino",406,"Ouro Fino","renumbered",1.4097661699153e-06
+404,"Mogi das Cruzes",407,"Mogi das Cruzes","renumbered",3.01969008585914e-06
+405,"Estudantes",408,"Estudantes","renumbered",3.90485559715754e-06
+406,"Vila Oliveira",409,"Vila Oliveira","renumbered",2.57725385028364e-06
+407,"Brás Cubas",410,"Brás Cubas","renumbered",2.74422731546633e-06
+408,"Jundiapeba",411,"Jundiapeba","renumbered",2.3638881653676e-06
+409,"Jardim Graziella",412,"Jardim Graziella","renumbered",2.0404323939727e-06
+410,"Itapeti",413,"Itapeti","renumbered",9.82652464992258e-07
+411,"Sabaúna",414,"Sabaúna","renumbered",1.43773064098977e-06
+412,"César de Souza",415,"César de Souza","renumbered",2.34679894157888e-06
+413,"Taiaçupeba",416,"Taiaçupeba","split",NA
+413,"Taiaçupeba",417,"Quatinga-Barroso","split",NA
+414,"Biritiba-Mirim",418,"Biritiba-Mirim","split",NA
+414,"Biritiba-Mirim",419,"Pico da Esplanada","split",NA
+415,"Salesópolis",420,"Salesópolis","split",NA
+415,"Salesópolis",421,"Parque Nascentes do Tietê","split",NA
+416,"Guararema",422,"Guararema","split",NA
+416,"Guararema",423,"Vila Luis Carlos","split",NA
+417,"Santa Paula",424,"Santa Paula","renumbered",6.58258490120059e-06
+418,"Vila Gerti",425,"Vila Gerti","renumbered",4.87538220605869e-06
+419,"Estrada das Lágrimas",426,"Estrada das Lágrimas","renumbered",4.39575290148138e-06
+420,"Santo Antônio",427,"Santo Antônio","renumbered",9.71198988463857e-06
+421,"São Caetano do Sul",428,"São Caetano do Sul","renumbered",6.64506694876401e-06
+422,"Santo André",429,"Santo André","renumbered",5.03513910253576e-06
+423,"Vila Gilda",430,"Vila Gilda","renumbered",4.57275413219392e-06
+424,"Valparaíso",431,"Valparaíso","renumbered",8.88969943309086e-06
+425,"Sacadura Cabral",432,"Sacadura Cabral","renumbered",6.21342700348078e-06
+426,"Campestre",433,"Campestre","renumbered",5.20543332612015e-06
+427,"Utinga",434,"Utinga","renumbered",4.56797650815542e-06
+428,"Vila Lucinda",435,"Vila Lucinda","renumbered",4.6559424512097e-06
+429,"Parque Oratório",436,"Parque Oratório","renumbered",4.0418938720665e-06
+430,"Parque das Nações",437,"Parque das Nações","renumbered",4.23351983662797e-06
+431,"Jardim do Estádio",438,"Jardim do Estádio","renumbered",3.70006642271296e-06
+432,"Carijós",439,"Carijós","renumbered",3.15531442878316e-06
+433,"Parque do Pedroso",440,"Parque do Pedroso","renumbered",2.36042214625285e-06
+434,"Paranapiacaba",441,"Paranapiacaba","renumbered",1.5093286913852e-06
+435,"Capuava",442,"Capuava","renumbered",3.25063281661789e-06
+436,"Mauá",443,"Mauá","renumbered",3.14487111376278e-06
+437,"Jardim Zaíra",444,"Jardim Zaíra","renumbered",3.37158391104143e-06
+438,"Barão de Mauá",445,"Barão de Mauá","renumbered",5.36547094657611e-06
+439,"Estrada do Carneiro",446,"Estrada do Carneiro","renumbered",3.57565386438463e-06
+440,"Ribeirão Pires",447,"Ribeirão Pires","renumbered",1.65002093773047e-06
+441,"Jardim Santa Luzia",448,"Jardim Santa Luzia","renumbered",2.59439422858113e-06
+442,"Ouro Fino Paulista",449,"Ouro Fino Paulista","renumbered",2.18688486983295e-06
+443,"Parque Sete Pontes",450,"Parque Sete Pontes","renumbered",3.42343412458805e-06
+444,"Rio Grande da Serra",451,"Rio Grande da Serra","renumbered",3.05510347946536e-06
+445,"Planalto",452,"Planalto","renumbered",3.04161006103722e-06
+446,"Paulicéia",453,"Paulicéia","renumbered",4.06256367381161e-06
+447,"Rudge Ramos",454,"Rudge Ramos","renumbered",4.68090958804456e-06
+448,"Baeta Neves",455,"Baeta Neves","renumbered",5.00204866428701e-06
+449,"São Bernardo do Campo",456,"São Bernardo do Campo","renumbered",3.37038162575269e-06
+450,"Montanhão",457,"Montanhão","renumbered",3.37091970368613e-06
+451,"Demarchi",458,"Demarchi","renumbered",2.83119044560163e-06
+452,"Riacho Grande",459,"Riacho Grande","renumbered",2.18440916725464e-06
+453,"Caminho do Mar",460,"Caminho do Mar","split",NA
+453,"Caminho do Mar",461,"Bairro dos Finco","split",NA
+454,"Reservatório Billings",462,"Reservatório Billings","renumbered",1.7003033832905e-06
+455,"Diadema",463,"Diadema","renumbered",4.47341779981864e-06
+456,"Jardim das Nações",464,"Jardim das Nações","renumbered",4.95871349043499e-06
+457,"Piraporinha",465,"Piraporinha","renumbered",4.58722951094157e-06
+458,"Vila Conceição",466,"Vila Conceição","renumbered",4.55941731313082e-06
+459,"Eldorado",467,"Eldorado","renumbered",4.47910154912719e-06
+460,"Taboão da Serra",468,"Taboão da Serra","renumbered",3.89362134086925e-06
+461,"Jardim Irapuã",469,"Jardim Irapuã","renumbered",6.8872824366886e-06
+462,"Parque Pinheiros",470,"Parque Pinheiros","renumbered",4.60252945677964e-06
+463,"Parque Industrial",471,"Parque Industrial","renumbered",5.50419013053533e-06
+464,"Santo Eduardo",472,"Santo Eduardo","renumbered",4.90221306532979e-06
+465,"São Marcos",473,"São Marcos","renumbered",2.83757286883578e-06
+466,"Embu das Artes",474,"Embu das Artes","renumbered",4.56156373955105e-06
+467,"Ressaca",475,"Ressaca","renumbered",2.27805629441172e-06
+468,"Itapecerica da Serra",476,"Itapecerica da Serra","renumbered",1.35347001092812e-06
+469,"Jardim Petrópolis",477,"Jardim Petrópolis","renumbered",1.77588856078458e-06
+470,"Embu-Mirim",478,"Embu-Mirim","renumbered",2.1861095228118e-06
+471,"São Lourenço da Serra",479,"São Lourenço da Serra","renumbered",8.90055893881964e-07
+472,"Embu-Guaçu",480,"Embu-Guaçu","renumbered",1.4487895563007e-06
+473,"Cipó",481,"Cipó","renumbered",2.36162886947895e-06
+474,"Santa Rita",482,"Santa Rita","renumbered",1.71629961081858e-06
+475,"Juquitiba",483,"Juquitiba","split",NA
+475,"Juquitiba",484,"Cascalheira","split",NA
+475,"Juquitiba",485,"Três Nascentes","split",NA
+476,"Barueri",486,"Barueri","renumbered",3.58731921345591e-06
+477,"Aphaville",487,"Aphaville","renumbered",4.90286607545551e-06
+478,"Tamboré",488,"Tamboré","renumbered",4.01102960074674e-06
+479,"Antônio João",489,"Antônio João","renumbered",4.31171093513564e-06
+480,"Vutopoca",490,"Vutopoca","renumbered",5.60740660309814e-06
+481,"Jardim Silveira",491,"Jardim Silveira","renumbered",6.37782808359667e-06
+482,"Jardim Belval",492,"Jardim Belval","renumbered",4.80434422150676e-06
+483,"Morada dos Lagos",493,"Morada dos Lagos","renumbered",2.98826576656844e-06
+484,"Cidade Ariston",494,"Cidade Ariston","renumbered",3.75945458506584e-06
+485,"Carapicuíba",495,"Carapicuíba","renumbered",3.6908857288842e-06
+486,"Jardim Planalto",496,"Jardim Planalto","renumbered",5.30693492147131e-06
+487,"Aldeia de Carapicuíba",497,"Aldeia de Carapicuíba","renumbered",5.43364102867278e-06
+488,"Estrada do Jacarandá",498,"Estrada do Jacarandá","renumbered",4.09050955739349e-06
+489,"Osasco",499,"Osasco","renumbered",6.56891692423854e-06
+490,"Vila Yara",500,"Vila Yara","renumbered",8.40361874736365e-06
+491,"Bussocaba City",501,"Bussocaba City","renumbered",5.86443783443843e-06
+492,"Nova Granada",502,"Nova Granada","renumbered",4.64186442787195e-06
+493,"Recanto das Rosas",503,"Recanto das Rosas","renumbered",7.45379548725978e-06
+494,"Jardim Novo Osasco",504,"Jardim Novo Osasco","renumbered",6.3602427699315e-06
+495,"Jardim Veloso",505,"Jardim Veloso","renumbered",4.82550869926217e-06
+496,"Quitaúna",506,"Quitaúna","renumbered",4.35245671224172e-06
+497,"Jardim Piratininga",507,"Jardim Piratininga","renumbered",4.29849982101208e-06
+498,"Presidente Altino",508,"Presidente Altino","renumbered",6.28630824970159e-06
+499,"Munhoz Junior",509,"Munhoz Junior","renumbered",3.48922510055929e-06
+500,"Rochdale",510,"Rochdale","renumbered",6.13767736257289e-06
+501,"Mutinga",511,"Mutinga","renumbered",6.01264006830533e-06
+502,"Três Montanhas",512,"Três Montanhas","renumbered",3.95201047975066e-06
+503,"Ribeirão Itaqui",513,"Ribeirão Itaqui","renumbered",6.43450945770349e-06
+504,"Jandira",514,"Jandira","renumbered",3.83326040151343e-06
+505,"Ribeirão das Pombas",515,"Ribeirão das Pombas","renumbered",5.0245969894261e-06
+506,"Granja Viana",516,"Granja Viana","renumbered",2.65434979083775e-06
+507,"Fernando Nobre",517,"Fernando Nobre","renumbered",2.76449621846218e-06
+508,"Cotia",518,"Cotia","renumbered",1.2494961794888e-06
+509,"Capueira",519,"Capueira","renumbered",2.55577205096153e-06
+510,"Caucaia",520,"Caucaia","renumbered",1.24523109496312e-06
+511,"Caucaia do Alto",521,"Caucaia do Alto","renumbered",1.39456591746969e-06
+512,"Vargem Grande Paulista",522,"Vargem Grande Paulista","renumbered",1.71084353548849e-06
+513,"Quatro Encruzilhadas",523,"Quatro Encruzilhadas","renumbered",3.05378906045249e-06
+514,"Itapevi",524,"Itapevi","renumbered",3.4214937465254e-06
+515,"Amador Bueno",525,"Amador Bueno","renumbered",1.86076493422618e-06
+516,"Santana de Parnaíba",526,"Santana de Parnaíba","renumbered",1.01537154410384e-06
+517,"Pirapora do Bom Jesus",527,"Pirapora do Bom Jesus","renumbered",1.23744100479793e-06

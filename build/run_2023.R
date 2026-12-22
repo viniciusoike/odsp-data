@@ -82,6 +82,7 @@ cli::cli_alert_success(
 
 # Next:
 #  - `Rscript build/validate_2023.R` to check the artifacts,
+#  - `Rscript build/crosswalk.R` to rebuild the 2017 <-> 2023 zone crosswalk,
 #  - `Rscript build/manifest.R` and paste into od_data_manifest() in odsp's
 #    R/cache.R,
 #  - upload the data/*_2023.* files to the `data-2023` Release.

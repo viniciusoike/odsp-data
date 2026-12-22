@@ -1,0 +1,14 @@
+"name","value"
+"hh17_split_parents",350
+"hh17_split_main_child",349
+"nonmain_children",10
+"nonmain_children_without_hh17",9
+"nonmain_children_with_jobs23",6
+"census_nonmain_share_min",0.0285685409156756
+"census_nonmain_share_max",0.357781986806871
+"census_nonmain_child_share_max",0.341218566742868
+"jobs17_points_split_min",16
+"jobs17_points_split_max",74
+"hh17_points_split_min",30
+"hh17_points_split_max",65
+"zones23_na_hh",35
