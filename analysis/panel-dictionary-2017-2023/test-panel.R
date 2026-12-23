@@ -269,3 +269,55 @@ testthat::test_that("blank household ids are filled from the same family", {
   records$id_fam[1] <- 3
   testthat::expect_error(fill_id_dom(records), "id_dom")
 })
+
+testthat::test_that("the panel check rejects missing axes and damaged columns", {
+  panel <- assemble_wave(
+    wave_records(),
+    wave_lookup,
+    wave_coverage,
+    2017L
+  )$panel
+  damage <- function(rows, column, value) {
+    panel[[column]][rows] <- value
+    return(panel)
+  }
+  check <- function(x) check_panel(x, waves = 2017L, zones = 1:3)
+  testthat::expect_no_error(check(panel))
+
+  residence_mode <- panel$measure == "trip_mode_group" &
+    panel$axis == "residence"
+  testthat::expect_error(check(panel[!residence_mode, ]), "keys")
+  testthat::expect_error(check(rbind(panel, panel[1, ])), "keys")
+
+  testthat::expect_error(
+    check(damage(TRUE, "share_se", -panel$share_se)),
+    "sampling error"
+  )
+  observed <- which(panel$n > 0)[1]
+  testthat::expect_error(
+    check(damage(observed, "estimate_se", Inf)),
+    "sampling error"
+  )
+
+  testthat::expect_error(
+    check(damage(TRUE, "estimate_person_weighted", NA_real_)),
+    "person-weighted"
+  )
+  resident <- which(panel$measure == "resident_age_group")[1]
+  testthat::expect_error(
+    check(damage(resident, "estimate_person_weighted", 1)),
+    "person-weighted"
+  )
+
+  # Doubling a zone's counts and denominator keeps its shares but breaks the
+  # regional total shared by the three axes.
+  doubled <- panel
+  rows <- residence_mode & panel$code_zone_2017 == 1
+  doubled[rows, c("estimate", "denominator")] <-
+    2 * doubled[rows, c("estimate", "denominator")]
+  testthat::expect_error(check(doubled), "differ between")
+  testthat::expect_error(
+    check(damage(observed, "estimate", panel$estimate[observed] + 1)),
+    "denominator"
+  )
+})

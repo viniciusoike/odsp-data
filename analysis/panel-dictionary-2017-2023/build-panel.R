@@ -157,73 +157,10 @@ summary <- summarize_checks(ledger)
 
 # Check internal identities before writing ----------------------------------
 
-key <- c("wave", "code_zone_2017", "measure", "axis", "category")
-if (
-  anyNA(panel[key]) ||
-    anyDuplicated(panel[key]) ||
-    n_distinct(panel$code_zone_2017) != 517L ||
-    anyNA(panel$name_zone_2017)
-) {
-  cli::cli_abort("The output panel has invalid or repeated keys.")
+if (anyNA(panel$name_zone_2017)) {
+  cli::cli_abort("A panel zone has no name.")
 }
-
-identities <- panel |>
-  summarise(
-    category_sum = if (all(is.na(estimate))) NA_real_ else sum(estimate),
-    denominator = first(denominator),
-    share_sum = if (all(is.na(share))) NA_real_ else sum(share),
-    .by = c(wave, code_zone_2017, measure, axis)
-  )
-if (
-  !identical(is.na(identities$category_sum), is.na(identities$denominator)) ||
-    any(
-      abs(identities$category_sum - identities$denominator) > 1e-6,
-      na.rm = TRUE
-    ) ||
-    !identical(
-      is.na(identities$share_sum),
-      is.na(identities$denominator) | identities$denominator == 0
-    ) ||
-    any(abs(identities$share_sum - 1) > 1e-12, na.rm = TRUE)
-) {
-  cli::cli_abort(
-    "A category count or share does not reconcile with its denominator."
-  )
-}
-
-# Every internal trip has one resident, one origin and one destination, so the
-# regional counts of a category agree across the three axes.
-axis_totals <- panel |>
-  filter(startsWith(measure, "trip_")) |>
-  summarise(
-    across(
-      c(estimate, estimate_person_weighted, n),
-      ~ sum(.x, na.rm = TRUE)
-    ),
-    .by = c(wave, measure, category, axis)
-  ) |>
-  summarise(
-    across(c(estimate, estimate_person_weighted, n), ~ diff(range(.x))),
-    .by = c(wave, measure, category)
-  )
-if (any(axis_totals[c("estimate", "estimate_person_weighted", "n")] > 1e-6)) {
-  cli::cli_abort(
-    "Trip counts differ between residence, origin and destination."
-  )
-}
-if (
-  !identical(
-    is.na(panel$estimate_se),
-    coalesce(panel$n_households, 0L) == 0L
-  ) ||
-    any(panel$estimate_se <= 0 | panel$n_households > panel$n, na.rm = TRUE) ||
-    !identical(
-      is.na(panel$share_se),
-      is.na(panel$estimate_se) | panel$share > 1 - 1e-12
-    )
-) {
-  cli::cli_abort("A sampling error is missing, misplaced or not positive.")
-}
+check_panel(panel, waves = c(2017L, 2023L), zones = 1:517)
 
 print(
   filter(summary, failed > 0 | source_differences > 0),

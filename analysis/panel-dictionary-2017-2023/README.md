@@ -80,7 +80,7 @@ Use `--metadata-only` to check the CSV contracts without the original SPSS files
 | `n_households` | Sampled households behind the estimate. One household can appear in several categories, so do not sum it. |
 | `estimate_person_weighted` | Trip count with the person weight `fe_pess` in place of `fe_via`. Empty for residents and families. |
 | `denominator`, `unclassified_weight` | Weight with a valid category and weight with no valid category, repeated across that measure's categories. Sum the counts rather than the repeated denominators. |
-| `resident_coverage` | Resident or family support on the 2017 zone. Trip records have no resident coverage value. |
+| `resident_coverage` | Resident or family support on the 2017 zone, for every measure on the residence axis. Empty for trips by origin or destination. |
 
 Each measure is a full distribution of one domain in [categories.csv](categories.csv).
 
@@ -98,9 +98,11 @@ Each measure is a full distribution of one domain in [categories.csv](categories
 ### Use the panel
 
 - **Relate trips to age or income** on the residence axis. The other two axes count trips made by residents of any zone.
-- **Compare a zone between waves** only when `resident_coverage` is `all_observed` in both. In 2023, eight zones are `partly_observed`, and a filter on rows would keep their 2017 values.
-- **Test a change** with the two standard errors, since the waves are independent samples: `sqrt(share_se_2017^2 + share_se_2023^2)`. Most changes in one zone are within the sampling error. Correct for multiple tests when you compare many zones.
+- **Compare a zone between waves** on the residence axis only when `resident_coverage` is `all_observed` in both. In 2023, eight zones are `partly_observed`, and a filter on rows would keep their 2017 values. Rows by origin or destination have no coverage value, so do not filter them by it.
+- **Test a change in a share** by dividing it by the combined standard error, since the waves are independent samples: `(share_2023 - share_2017) / sqrt(share_se_2017^2 + share_se_2023^2)`. An absolute value above 1.96 is significant at about 5%. Most changes in one zone are within the sampling error. Correct for multiple tests when you compare many zones.
+- **Leave a change untested** when either standard error is empty. This is common in rare categories, such as bicycle trips in one zone. Use broader categories or larger areas instead.
 - **Add zones** on the residence axis by summing `estimate` and taking the square root of the summed `estimate_se^2`. Households in different zones are sampled independently. By origin or destination, one household contributes to several zones, so this shortcut does not hold.
+- **Handle empty standard errors when adding zones** by the reason they are empty. A zone with an `estimate` of zero adds zero to the variance. A zone with an empty `estimate` was not observed, so the sum does not cover the whole area. Report the total as partial when any zone is not `all_observed`.
 - **Join boundaries** by matching `code_zone_2017` to `code_zone` in `odsp::read_od_zones(2017)`, which also has the district and municipality codes.
 
 ### Standard errors

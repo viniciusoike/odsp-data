@@ -361,3 +361,107 @@ assemble_wave <- function(records, lookup, coverage, year) {
     factors = trip_factors(internal, year)
   ))
 }
+
+# Stop when the panel is incomplete or inconsistent -------------------------
+
+check_panel <- function(panel, waves, zones) {
+  key <- c("wave", "code_zone_2017", "measure", "axis", "category")
+  measures <- tibble::tribble(
+    ~measure               , ~domain          ,
+    "resident_age_band"    , "age_band"       ,
+    "resident_age_group"   , "age_group"      ,
+    "resident_income_band" , "income_band"    ,
+    "family_income_band"   , "income_band"    ,
+    "trip_mode_detail"     , "mode_detail"    ,
+    "trip_mode_group"      , "mode_group"     ,
+    "trip_purpose_detail"  , "purpose_detail" ,
+    "trip_purpose_group"   , "purpose_group"
+  )
+  expected <- measures |>
+    left_join(
+      select(categories, domain, category),
+      by = "domain",
+      relationship = "many-to-many"
+    ) |>
+    tidyr::expand_grid(
+      wave = waves,
+      code_zone_2017 = zones,
+      axis = c("residence", "origin", "destination")
+    ) |>
+    filter(axis == "residence" | startsWith(measure, "trip_"))
+  if (
+    anyDuplicated(panel[key]) ||
+      nrow(panel) != nrow(expected) ||
+      nrow(anti_join(expected, panel, by = key)) > 0L
+  ) {
+    cli::cli_abort("The panel has missing, repeated or unexpected keys.")
+  }
+
+  identities <- panel |>
+    summarise(
+      category_sum = if (all(is.na(estimate))) NA_real_ else sum(estimate),
+      denominator = first(denominator),
+      share_sum = if (all(is.na(share))) NA_real_ else sum(share),
+      .by = c(wave, code_zone_2017, measure, axis)
+    )
+  if (
+    !identical(is.na(identities$category_sum), is.na(identities$denominator)) ||
+      any(
+        abs(identities$category_sum - identities$denominator) > 1e-6,
+        na.rm = TRUE
+      ) ||
+      !identical(
+        is.na(identities$share_sum),
+        is.na(identities$denominator) | identities$denominator == 0
+      ) ||
+      any(abs(identities$share_sum - 1) > 1e-12, na.rm = TRUE)
+  ) {
+    cli::cli_abort(
+      "A category count or share does not reconcile with its denominator."
+    )
+  }
+
+  # Each value must be a positive number exactly where it is expected.
+  positive_where <- function(x, expected) {
+    return(all(if_else(expected, is.finite(x) & x > 0, is.na(x))))
+  }
+  observed <- coalesce(panel$n, 0L) > 0L
+  if (
+    !positive_where(panel$estimate_se, observed) ||
+      !positive_where(panel$share_se, observed & panel$share <= 1 - 1e-12) ||
+      !identical(coalesce(panel$n_households, 0L) > 0L, observed) ||
+      any(panel$n_households > panel$n, na.rm = TRUE)
+  ) {
+    cli::cli_abort("A sampling error is missing, misplaced or not positive.")
+  }
+  trip <- startsWith(panel$measure, "trip_")
+  empty <- trip & panel$n %in% 0L
+  if (
+    !all(panel$estimate_person_weighted[empty] %in% 0) ||
+      !positive_where(
+        panel$estimate_person_weighted[!empty],
+        (trip & observed)[!empty]
+      )
+  ) {
+    cli::cli_abort("A person-weighted trip count is missing or misplaced.")
+  }
+
+  # Every internal trip has one resident, one origin and one destination, so the
+  # regional counts of a category agree across the three axes.
+  counts <- c("estimate", "estimate_person_weighted", "n")
+  axis_gaps <- panel[trip, ] |>
+    summarise(
+      across(all_of(counts), ~ sum(.x, na.rm = TRUE)),
+      .by = c(wave, measure, category, axis)
+    ) |>
+    summarise(
+      across(all_of(counts), ~ diff(range(.x))),
+      .by = c(wave, measure, category)
+    )
+  if (any(axis_gaps[counts] > 1e-6)) {
+    cli::cli_abort(
+      "Trip counts differ between residence, origin and destination."
+    )
+  }
+  return(invisible(panel))
+}
