@@ -89,7 +89,7 @@ build_wave <- function(wave) {
   records <- haven::read_sav(
     microdata[[wave]],
     col_select = tidyselect::matches(
-      "^(id_pess|id_fam|zona(_[od])?|fe_pess|fe_fam|fe_via|idade|renda_fa|cd_renfa|modoprin|tipvg|motivo_[od])$",
+      "^(id_dom|id_pess|id_fam|zona(_[od])?|fe_pess|fe_fam|fe_via|idade|renda_fa|cd_renfa|modoprin|tipvg|motivo_[od])$",
       ignore.case = TRUE
     )
   )
@@ -102,6 +102,7 @@ build_wave <- function(wave) {
   return(list(
     panel = result$panel,
     ledger = ledger,
+    factors = result$factors,
     zones = tibble::tibble(
       code_zone_2017 = raw_zones[idx],
       name_zone_2017 = tables$tab1[[2]][idx]
@@ -125,12 +126,17 @@ panel <- bind_rows(wave_2017$panel, wave_2023$panel) |>
     axis,
     category,
     estimate,
+    estimate_se,
     share,
+    share_se,
     n,
+    n_households,
+    estimate_person_weighted,
     denominator,
     unclassified_weight,
     resident_coverage
-  )
+  ) |>
+  mutate(across(c(estimate_se, share_se), ~ signif(.x, 6)))
 ledger <- bind_rows(wave_2017$ledger, wave_2023$ledger) |>
   select(
     wave,
@@ -151,39 +157,10 @@ summary <- summarize_checks(ledger)
 
 # Check internal identities before writing ----------------------------------
 
-key <- c("wave", "code_zone_2017", "measure", "axis", "category")
-if (
-  anyNA(panel[key]) ||
-    anyDuplicated(panel[key]) ||
-    n_distinct(panel$code_zone_2017) != 517L ||
-    anyNA(panel$name_zone_2017)
-) {
-  cli::cli_abort("The output panel has invalid or repeated keys.")
+if (anyNA(panel$name_zone_2017)) {
+  cli::cli_abort("A panel zone has no name.")
 }
-
-identities <- panel |>
-  summarise(
-    category_sum = if (all(is.na(estimate))) NA_real_ else sum(estimate),
-    denominator = first(denominator),
-    share_sum = if (all(is.na(share))) NA_real_ else sum(share),
-    .by = c(wave, code_zone_2017, measure, axis)
-  )
-if (
-  !identical(is.na(identities$category_sum), is.na(identities$denominator)) ||
-    any(
-      abs(identities$category_sum - identities$denominator) > 1e-6,
-      na.rm = TRUE
-    ) ||
-    !identical(
-      is.na(identities$share_sum),
-      is.na(identities$denominator) | identities$denominator == 0
-    ) ||
-    any(abs(identities$share_sum - 1) > 1e-12, na.rm = TRUE)
-) {
-  cli::cli_abort(
-    "A category count or share does not reconcile with its denominator."
-  )
-}
+check_panel(panel, waves = c(2017L, 2023L), zones = 1:517)
 
 print(
   filter(summary, failed > 0 | source_differences > 0),
@@ -202,6 +179,7 @@ output_dir <- file.path(panel_path, "output")
 dir.create(output_dir, showWarnings = FALSE)
 files <- list(
   "panel.csv.gz" = panel,
+  "trip-weight-factors.csv" = bind_rows(wave_2017$factors, wave_2023$factors),
   "validation-summary.csv" = summary,
   "validation-details.csv.gz" = ledger,
   "inputs-md5.csv" = manifest

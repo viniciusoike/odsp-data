@@ -19,6 +19,8 @@ wave,source,check,axis,scope,cells,published_blanks_confirmed_zero,passed,unobse
 2017,Tab23,Detailed trip purposes,destination,RMSP,10,0,10,0,0,0,4.656612873077393e-10
 2017,Tab23,Broad trip purposes,destination,zone,1551,0,1551,0,0,0,2.6193447411060333e-10
 2017,Tab23,Broad trip purposes,destination,RMSP,3,0,3,0,0,0,7.450580596923828e-9
+2017,Tab21,Detailed trip modes,residence,RMSP,10,0,10,0,0,0,7.450580596923828e-9
+2017,Tab23,Detailed trip purposes,residence,RMSP,10,0,10,0,0,0,1.30385160446167e-8
 2017,Tab30,Internal trips,origin,zone,517,0,517,0,0,0,1.57160684466362e-9
 2017,Tab30,Internal trips,origin,RMSP,1,0,1,0,0,0,0
 2017,Tab30,Internal trips,destination,zone,517,0,517,0,0,0,1.57160684466362e-9
@@ -43,6 +45,8 @@ wave,source,check,axis,scope,cells,published_blanks_confirmed_zero,passed,unobse
 2023,Tab23,Detailed trip purposes,destination,RMSP,10,0,10,0,0,0,1.862645149230957e-9
 2023,Tab23,Broad trip purposes,destination,zone,1551,33,1551,0,0,0,1.3096723705530167e-10
 2023,Tab23,Broad trip purposes,destination,RMSP,3,0,3,0,0,0,1.862645149230957e-9
+2023,Tab21,Detailed trip modes,residence,RMSP,10,0,10,0,0,0,1.6763806343078613e-8
+2023,Tab23,Detailed trip purposes,residence,RMSP,10,0,10,0,0,0,3.725290298461914e-9
 2023,Tab30,Internal trips,origin,zone,517,0,517,0,0,0,2.0372681319713593e-9
 2023,Tab30,Internal trips,origin,RMSP,1,0,1,0,0,0,7.450580596923828e-9
 2023,Tab30,Internal trips,destination,zone,517,0,517,0,0,0,1.9208528101444244e-9
