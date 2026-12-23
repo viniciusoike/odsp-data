@@ -68,6 +68,8 @@ Use `--metadata-only` to check the CSV contracts without the original SPSS files
 
 ## Panel files and validation
 
+The panel is under CC BY 4.0. Cite Metrô's portal and keep its statement on edited content when you share it. [LICENSE-DATA.md](../../LICENSE-DATA.md) has the text to copy.
+
 [Download the harmonized panel](output/panel.csv.gz). It has 108,570 rows covering both waves and all 517 common zones. A row contains one measure and category on one axis. Each trip appears once by residence of the traveller, once by origin and once by destination. Select one axis before calculating regional trip totals. Counts and weights retain their unrounded precision, and standard errors keep six significant digits. The file is comma-delimited, while the `.csv.gz` files in `data/` are tab-delimited.
 
 | Panel column | Use |

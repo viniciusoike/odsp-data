@@ -194,3 +194,10 @@ geometry in `geo_pod_travel_2023.rds`.
 
 Original survey: <https://www.metro.sp.gov.br/pesquisa-od/>. The raw microdata
 is **not** redistributed here — see `read_od_microdata()` in `odsp`.
+
+## Licence
+
+The data is under CC BY 4.0 and the code is under the MIT licence. Metrô's rules of
+use also apply to the data. They require citing the Portal da Transparência do Metrô
+and keeping a statement on edited content. [LICENSE-DATA.md](LICENSE-DATA.md) has the
+text to copy.
