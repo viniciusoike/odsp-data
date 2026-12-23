@@ -89,7 +89,7 @@ build_wave <- function(wave) {
   records <- haven::read_sav(
     microdata[[wave]],
     col_select = tidyselect::matches(
-      "^(id_pess|id_fam|zona(_[od])?|fe_pess|fe_fam|fe_via|idade|renda_fa|cd_renfa|modoprin|tipvg|motivo_[od])$",
+      "^(id_dom|id_pess|id_fam|zona(_[od])?|fe_pess|fe_fam|fe_via|idade|renda_fa|cd_renfa|modoprin|tipvg|motivo_[od])$",
       ignore.case = TRUE
     )
   )
@@ -102,6 +102,7 @@ build_wave <- function(wave) {
   return(list(
     panel = result$panel,
     ledger = ledger,
+    factors = result$factors,
     zones = tibble::tibble(
       code_zone_2017 = raw_zones[idx],
       name_zone_2017 = tables$tab1[[2]][idx]
@@ -125,12 +126,17 @@ panel <- bind_rows(wave_2017$panel, wave_2023$panel) |>
     axis,
     category,
     estimate,
+    estimate_se,
     share,
+    share_se,
     n,
+    n_households,
+    estimate_person_weighted,
     denominator,
     unclassified_weight,
     resident_coverage
-  )
+  ) |>
+  mutate(across(c(estimate_se, share_se), ~ signif(.x, 6)))
 ledger <- bind_rows(wave_2017$ledger, wave_2023$ledger) |>
   select(
     wave,
@@ -185,6 +191,40 @@ if (
   )
 }
 
+# Every internal trip has one resident, one origin and one destination, so the
+# regional counts of a category agree across the three axes.
+axis_totals <- panel |>
+  filter(startsWith(measure, "trip_")) |>
+  summarise(
+    across(
+      c(estimate, estimate_person_weighted, n),
+      ~ sum(.x, na.rm = TRUE)
+    ),
+    .by = c(wave, measure, category, axis)
+  ) |>
+  summarise(
+    across(c(estimate, estimate_person_weighted, n), ~ diff(range(.x))),
+    .by = c(wave, measure, category)
+  )
+if (any(axis_totals[c("estimate", "estimate_person_weighted", "n")] > 1e-6)) {
+  cli::cli_abort(
+    "Trip counts differ between residence, origin and destination."
+  )
+}
+if (
+  !identical(
+    is.na(panel$estimate_se),
+    coalesce(panel$n_households, 0L) == 0L
+  ) ||
+    any(panel$estimate_se <= 0 | panel$n_households > panel$n, na.rm = TRUE) ||
+    !identical(
+      is.na(panel$share_se),
+      is.na(panel$estimate_se) | panel$share > 1 - 1e-12
+    )
+) {
+  cli::cli_abort("A sampling error is missing, misplaced or not positive.")
+}
+
 print(
   filter(summary, failed > 0 | source_differences > 0),
   n = Inf,
@@ -202,6 +242,7 @@ output_dir <- file.path(panel_path, "output")
 dir.create(output_dir, showWarnings = FALSE)
 files <- list(
   "panel.csv.gz" = panel,
+  "trip-weight-factors.csv" = bind_rows(wave_2017$factors, wave_2023$factors),
   "validation-summary.csv" = summary,
   "validation-details.csv.gz" = ledger,
   "inputs-md5.csv" = manifest

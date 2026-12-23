@@ -212,6 +212,10 @@ measure_categories <- function(panel, measure, axis) {
   return(bind_rows(local, region))
 }
 
+only_region <- function(cells) {
+  return(filter(cells, is.na(code_zone_2017)))
+}
+
 measure_totals <- function(panel, measure, axis) {
   local <- filter(
     panel,
@@ -411,6 +415,25 @@ validate_wave <- function(panel, person, tables, lookup, year) {
       "Tab23",
       "Broad trip purposes",
       "destination"
+    ),
+    # Metrô publishes no trips by zone of residence, only their regional totals.
+    cell_check(
+      only_region(published_mode),
+      only_region(measure_categories(panel, "trip_mode_detail", "residence")),
+      "Tab21",
+      "Detailed trip modes",
+      "residence"
+    ),
+    cell_check(
+      only_region(published_purpose),
+      only_region(measure_categories(
+        panel,
+        "trip_purpose_detail",
+        "residence"
+      )),
+      "Tab23",
+      "Detailed trip purposes",
+      "residence"
     ),
     cell_check(
       margins$origin,

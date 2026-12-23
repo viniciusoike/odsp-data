@@ -1,0 +1,36 @@
+wave,modoprin,label_pt,category,factor,n
+2017,1,Metrô,rail,1.13313214756325,14077
+2017,2,Trem,rail,1.3952025641783763,2926
+2017,3,Monotrilho,rail,1.13313214756325,1
+2017,4,Ônibus/micro-ônibus/perua do município de São Paulo,bus,1.2327893412998034,18612
+2017,5,Ônibus/micro-ônibus/perua de outros municípios,bus,1.13313214756325,5565
+2017,6,Ônibus/micro-ônibus/perua metropolitano,bus,0.795399589308144,2795
+2017,7,Transporte fretado,charter,1.13313214756325,698
+2017,8,Transporte escolar,school_transport,1.13313214756325,6463
+2017,9,Dirigindo automóvel,automobile,1.13313214756325,37005
+2017,10,Passageiro de automóvel,automobile,1.13313214756325,13308
+2017,11,Táxi convencional,taxi_ridehail,1.13313214756325,916
+2017,12,Táxi não convencional,taxi_ridehail,1.13313214756325,2333
+2017,13,Dirigindo moto,motorcycle,1.13313214756325,3045
+2017,14,Passageiro de moto,motorcycle,1.13313214756325,274
+2017,15,Bicicleta,bicycle,1.6435960490237305,1294
+2017,16,A pé,walk,1.13313214756325,48285
+2017,17,Outros,other,1.13313214756325,395
+2023,1,Metrô,rail,1.18124414866904,9367
+2023,2,Trem,rail,1.291785361661894,2479
+2023,3,Monotrilho,rail,1.18124414866904,81
+2023,4,Ônibus/micro-ônibus/van do município de São Paulo,bus,1.2466025607965556,12466
+2023,5,Ônibus/micro-ônibus/van de outros municípios,bus,1.18124414866904,2494
+2023,6,Ônibus/micro-ônibus/van metropolitano,bus,0.358525332350692,3848
+2023,7,Transporte fretado,charter,1.18124414866904,741
+2023,8,Transporte escolar,school_transport,1.18124414866904,5930
+2023,9,Dirigindo automóvel,automobile,1.18124414866904,27771
+2023,10,Passageiro de automóvel,automobile,1.18124414866904,8567
+2023,11,Táxi convencional,taxi_ridehail,1.18124414866904,485
+2023,12,Táxi não convencional / aplicativo,taxi_ridehail,1.18124414866904,4229
+2023,13,Dirigindo moto,motorcycle,1.18124414866904,3015
+2023,14,Passageiro de moto,motorcycle,1.18124414866904,276
+2023,15,Passageiro de mototáxi,motorcycle,1.18124414866904,24
+2023,16,Bicicleta,bicycle,2.4947163075155405,970
+2023,17,A pé,walk,1.18124414866904,29962
+2023,18,Outros,other,1.18124414866904,208

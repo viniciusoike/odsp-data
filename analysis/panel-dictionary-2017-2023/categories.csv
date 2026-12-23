@@ -45,6 +45,7 @@ purpose_detail,leisure_visits,"Recreation, visits or leisure","Recreação, visi
 purpose_detail,job_search,Job search,Procura de emprego,9,9,,,purpose_group,other
 purpose_detail,personal,Personal business,Assuntos pessoais,10,10,,,purpose_group,other
 purpose_detail,meal,Meal,Refeição,11,11,,,purpose_group,other
+trip_axis,residence,Home of the traveller,Residência do viajante,,,,,,
 trip_axis,origin,Trip origin,Origem da viagem,,,,,,
 trip_axis,destination,Trip destination,Destino da viagem,,,,,,
 resident_coverage,all_observed,All constituent zones observed,Todas as zonas componentes observadas,,,,,,

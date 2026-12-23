@@ -14,9 +14,9 @@ This dictionary defines common age, income, mode, and trip-purpose variables for
 - Store the survey label as `wave` (2017 or 2023) and the common geographic key as `code_zone_2017`. In 2017, retain the source zone ID. In 2023, use the 2023-to-2017 rows of [the zone crosswalk](../../data/crosswalk_2017_2023.csv.gz) to map residence `zona` and both trip endpoints `zona_o` and `zona_d`. Each 2023 zone has one 2017 parent. Apply this lookup before grouping or calculating shares. Keep the original zone IDs for traceability.
 - Use `(wave, id_pess)` for unique people and `(wave, id_fam)` for unique families. Confirm that the geography, weight, and relevant source values are constant within the key before collapsing repeated trip rows. The released SPSS files capitalize some 2023 weight fields (`Fe_fam` and `Fe_via`). The definitions below use lower-case names after import.
 - Sum `fe_pess` for resident estimates and `fe_fam` for family estimates. A person belongs to their own family's income band. A person-weighted income distribution therefore measures residents by family income. A family-weighted distribution measures families. Retain the unit in the output.
-- Use one row per positive-weight trip for trip estimates. An internal trip has valid origin and destination codes in the wave's OD system (1–517 or 1–527). Sum `fe_via` for that universe, including trips within the same zone. Store the `trip_axis` as `origin` or `destination` for zone totals. Use both endpoint keys for an OD matrix. Metrô's Tables 21 and 23 count by destination.
+- Use one row per positive-weight trip for trip estimates. An internal trip has valid origin and destination codes in the wave's OD system (1–517 or 1–527). Sum `fe_via` for that universe, including trips within the same zone. Store the `trip_axis` as `residence`, `origin` or `destination` for zone totals. Use both endpoint keys for an OD matrix. Metrô's Tables 21 and 23 count by destination.
 - A long-form zone estimate is keyed by `wave`, `code_zone_2017`, measure, and category. Include the trip axis in keys for trip-zone estimates. Calculate proportions by summing the eligible numerator and denominator on the same geography, then dividing. Report the unclassified weight or its share of the eligible universe before category filtering, so readers can see how much weight was excluded from the classified denominator.
-- Preserve the resident coverage status as `all_observed`, `partly_observed`, or `all_missing`. Determine coverage from source zone records and the survey coverage flags before recoding, including when a source table encodes an unsurveyed area as zero. Treat an all-missing area as unavailable. Label an aggregate of observed children in a partly observed parent as partial. A valid category can have zero count on observed support. A proportion with zero or unavailable denominator is missing. Trip estimates have their own coverage and internal-trip filters. [Coverage audit](../stress-test-2017-2023/report.qmd#coverage-on-common-geography)
+- Preserve the resident coverage status as `all_observed`, `partly_observed`, or `all_missing`. Determine coverage from source zone records and the survey coverage flags before recoding, including when a source table encodes an unsurveyed area as zero. Treat an all-missing area as unavailable. Label an aggregate of observed children in a partly observed parent as partial. A valid category can have zero count on observed support. A proportion with zero or unavailable denominator is missing. Trip estimates by origin or destination have their own coverage and internal-trip filters. Trips by residence follow the resident coverage. [Coverage audit](../stress-test-2017-2023/report.qmd#coverage-on-common-geography)
 
 ## Age
 
@@ -35,6 +35,8 @@ The 2017 person-weighted distribution reconstructed from the released `renda_fa`
 `trip_mode_group` uses the shared `TIPVG` categories **collective, individual, walking, and bicycle**. `trip_mode_detail` uses the wave-specific main mode in `MODOPRIN`. It distinguishes rail, bus, charter, school transport, car, taxi and ride-hailing, motorcycle, bicycle, walking, and a recorded other mode. Collective includes charter and school transport. Recorded other main modes fall under individual, as in the released data.
 
 The detailed mapping places 2023 motorcycle taxi in motorcycle. The added source code shifts the codes for bicycle, walking, and other modes in 2023. Combine the two taxi categories when comparing waves. Their common group supports a taxi and ride-hailing series with both source categories represented. Walking uses Metrô's published definition of trips made entirely on foot, including work and education walks of any length and other walks over 500 metres.
+
+Metrô expands each trip with the person weight times a factor that depends on the wave and the main mode. [trip-weight-factors.csv](output/trip-weight-factors.csv) lists the factors, taken from the ratio `fe_via / fe_pess`. They changed between waves, most of all for metropolitan buses and bicycles, so part of a change in mode comes from the weights. The panel column `estimate_person_weighted` gives the same count without the factor. The [comparison article](https://viniciusoike.github.io/odsp/articles/comparing-2017-2023.html#trip-weights-changed-for-some-modes) shows which results depend on it.
 
 The category map describes main mode, with one category per trip. Use the wave's codes on `MODO1` through `MODO4` for an analysis of legs or any-use indicators, with those results identified separately from main-mode shares.
 
@@ -66,20 +68,46 @@ Use `--metadata-only` to check the CSV contracts without the original SPSS files
 
 ## Panel files and validation
 
-[Download the harmonized panel](output/panel.csv.gz). It has 80,652 rows covering both waves and all 517 common zones. A row contains one measure and category on one axis. Trip estimates appear once by origin and once by destination. Select one axis before calculating regional trip totals. Counts and weights retain their unrounded precision.
+[Download the harmonized panel](output/panel.csv.gz). It has 108,570 rows covering both waves and all 517 common zones. A row contains one measure and category on one axis. Each trip appears once by residence of the traveller, once by origin and once by destination. Select one axis before calculating regional trip totals. Counts and weights retain their unrounded precision, and standard errors keep six significant digits. The file is comma-delimited, while the `.csv.gz` files in `data/` are tab-delimited.
 
 | Panel column | Use |
 |---|---|
 | `wave`, `code_zone_2017`, `name_zone_2017` | Common zone and survey wave. Use the numeric key, since zone names can repeat. |
 | `measure`, `category`, `axis` | Measure ID, dictionary category, and residence, origin, or destination axis. The measure identifies the counting unit. |
 | `estimate`, `share` | Weighted category count and fraction of the eligible denominator. |
+| `estimate_se`, `share_se` | Standard errors of `estimate` and `share`. Empty when the count is zero, and `share_se` also when the share is one, because the sample then shows no variation. |
 | `n` | Unweighted survey records behind the estimate: people, families, or trips. Sum it across a measure's categories for the zone's sample. |
+| `n_households` | Sampled households behind the estimate. One household can appear in several categories, so do not sum it. |
+| `estimate_person_weighted` | Trip count with the person weight `fe_pess` in place of `fe_via`. Empty for residents and families. |
 | `denominator`, `unclassified_weight` | Weight with a valid category and weight with no valid category, repeated across that measure's categories. Sum the counts rather than the repeated denominators. |
 | `resident_coverage` | Resident or family support on the 2017 zone. Trip records have no resident coverage value. |
 
-Use `resident_age_band` for 11 age groups and `resident_age_group` for three. `resident_income_band` measures people by family income, and `family_income_band` measures families. For trips, choose `trip_mode_detail`, `trip_mode_group`, `trip_purpose_detail`, or `trip_purpose_group`. Each measure is a full distribution in its own right.
+Each measure is a full distribution of one domain in [categories.csv](categories.csv).
 
-The build compares the panel with unrounded published values after putting zone-level benchmarks on the same 2017 geography. It uses Table 1 for resident and family totals, Table 2 for age, Table 5 for resident income, Tables 21 and 23 for destination-side mode and purpose, and Table 30 for both trip margins. Counts pass within 0.0001 weighted units. The 2017 Table 5 comparison reclassifies **nominal** microdata at the original cutoffs as a separate control. Family income bands have no published family-count cross-tab in Table 5, so the build checks their total against the published number of families.
+| `measure` | Domain | Unit | Weight | Axes |
+|---|---|---|---|---|
+| `resident_age_band` | `age_band` | People | `fe_pess` | Residence |
+| `resident_age_group` | `age_group` | People | `fe_pess` | Residence |
+| `resident_income_band` | `income_band` | People | `fe_pess` | Residence |
+| `family_income_band` | `income_band` | Families | `fe_fam` | Residence |
+| `trip_mode_detail` | `mode_detail` | Trips | `fe_via` | Residence, origin, destination |
+| `trip_mode_group` | `mode_group` | Trips | `fe_via` | Residence, origin, destination |
+| `trip_purpose_detail` | `purpose_detail` | Trips | `fe_via` | Residence, origin, destination |
+| `trip_purpose_group` | `purpose_group` | Trips | `fe_via` | Residence, origin, destination |
+
+### Use the panel
+
+- **Relate trips to age or income** on the residence axis. The other two axes count trips made by residents of any zone.
+- **Compare a zone between waves** only when `resident_coverage` is `all_observed` in both. In 2023, eight zones are `partly_observed`, and a filter on rows would keep their 2017 values.
+- **Test a change** with the two standard errors, since the waves are independent samples: `sqrt(share_se_2017^2 + share_se_2023^2)`. Most changes in one zone are within the sampling error. Correct for multiple tests when you compare many zones.
+- **Add zones** on the residence axis by summing `estimate` and taking the square root of the summed `estimate_se^2`. Households in different zones are sampled independently. By origin or destination, one household contributes to several zones, so this shortcut does not hold.
+- **Join boundaries** by matching `code_zone_2017` to `code_zone` in `odsp::read_od_zones(2017)`, which also has the district and municipality codes.
+
+### Standard errors
+
+The standard errors use the survey zones as strata and the households as clusters, without a finite population correction. This is the design of `odsp::od_survey_design()`, and the values match it. They take the expansion weights and the trip factors as fixed. Metrô also stratified both samples by household income, but the microdata does not identify those strata. For other statistics, such as trips per resident, build the design from the microdata.
+
+The build compares the panel with unrounded published values after putting zone-level benchmarks on the same 2017 geography. It uses Table 1 for resident and family totals, Table 2 for age, Table 5 for resident income, Tables 21 and 23 for destination-side mode and purpose, and Table 30 for both trip margins. Metrô publishes no trips by zone of residence. The build checks their regional totals by mode and purpose against Tables 21 and 23, and checks that every trip category has the same regional total on the three axes. Counts pass within 0.0001 weighted units. The 2017 Table 5 comparison reclassifies **nominal** microdata at the original cutoffs as a separate control. Family income bands have no published family-count cross-tab in Table 5, so the build checks their total against the published number of families.
 
 | Matched regional total | 2017 | 2023 |
 |---|---:|---:|
@@ -87,7 +115,7 @@ The build compares the panel with unrounded published values after putting zone-
 | Families | 6,983,561 | 7,873,144 |
 | Internal trips | 42,006,660 | 35,661,062 |
 
-Of 52,836 comparisons, 51,703 matched and 1,100 concern unobserved resident or family cells. The other 33 are the documented 2023 income-band differences. They include five regional bands and 28 zone-band comparisons across 14 zones. The largest difference is about 10,360 weighted residents at the regional level and 3,568 in a zone. The differences offset at the regional population total. No other comparison failed.
+Of 52,876 comparisons, 51,743 matched and 1,100 concern unobserved resident or family cells. The other 33 are the documented 2023 income-band differences. They include five regional bands and 28 zone-band comparisons across 14 zones. The largest difference is about 10,360 weighted residents at the regional level and 3,568 in a zone. The differences offset at the regional population total. No other comparison failed.
 
 The build keeps 25 common zones unavailable for resident and family estimates in each wave. In 2023, another eight common zones carry partial resident coverage. For trips, an entirely blank set of mode or purpose cells is treated as zero only when the same native destination has a published zero in Table 30. The detailed ledger records where that rule was applied.
 
