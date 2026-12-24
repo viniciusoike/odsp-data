@@ -104,7 +104,8 @@ read_census_tracts_2022 <- function() {
 #' @param zones_2023 2023 zones with `code_zone` and `name_zone`.
 #' @param census_pop Census population by 2023 zone (`code_zone`, `pop`).
 #' @param jobs_2023 Jobs by 2023 zone (`code_zone`, `jobs`).
-#' @return A tibble with both directions; see the README for the schema.
+#' @return A tibble with both directions; see `odsp::read_od_crosswalk()` for
+#'   the columns.
 #' @keywords internal
 #' @noRd
 build_crosswalk_2017_2023 <- function(
