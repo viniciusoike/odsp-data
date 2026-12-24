@@ -3,7 +3,8 @@
 # The 2023 build reads Metrô's revised site package of 19/02/2025
 # (Site_190225_PesquisaOD2023.zip), extracted to 2023/rev_190225/ under the raw-input folder.
 # It replaces the 07/02/2025 workbook, whose Tab1, Tab6 and Tab7 assigned
-# household, family, car and income values to the wrong zones. See README.
+# household, family, car and income values to the wrong zones. See
+# build/README.md.
 # Inputs are read from odsp_raw_dir() (DATA_ROOT/odsp/raw, or data-raw/).
 
 source(here::here("build", "raw_dir.R"))

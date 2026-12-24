@@ -13,9 +13,9 @@
 #   data/geo_pod_travel_2023.rds — same, travel_time joined to zone geometry
 #
 # Reads Metrô's revised package of 19/02/2025 (see build/sources_2023.R and
-# README). The optional `workbook` argument swaps in another site-table
-# workbook, e.g. the superseded 070225 file, and `out_dir` writes elsewhere
-# than data/, so a build can be compared without overwriting the artifacts.
+# build/README.md). The optional `workbook` argument swaps in another
+# site-table workbook, e.g. the superseded 070225 file, and `out_dir` writes
+# elsewhere than data/, so a build can be compared without overwriting the artifacts.
 #
 # Requires the build packages: readxl, officer, janitor, dplyr, tidyr, purrr,
 # stringr, stringi, tibble, here, cli, sf, readr, vroom, rlang, haven.
