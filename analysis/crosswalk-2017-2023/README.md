@@ -12,7 +12,7 @@ design.
 - The raw POD files under `DATA_ROOT/odsp/raw/` (see `build/raw_dir.R`). The
   scripts read the official 2017–2023 correspondence, the 2017 and 2023
   microdata (`.sav`), the earlier correspondences and the raw zone
-  shapefiles. On this machine they live on the T7 drive, so plug it in first.
+  shapefiles.
 - An internet connection on the first run: `geobr` downloads the 2022 census
   tracts (about 380 MB) and `censobr` the tract population table.
 - R packages: odsp, sf, dplyr, tidyr, haven, readxl, geobr, censobr, cli,
