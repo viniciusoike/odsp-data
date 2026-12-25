@@ -33,7 +33,7 @@ publishes.
 | `build_pod_travel_tables_2023.R` | Builds the travel tables from Tab21 (mode), Tab23 (purpose), Tab30 (origin and destination) and the microdata (travel time) |
 | `shapes_2023.R` | Builds the zone, district and municipality boundaries |
 | `standard_names_2023.R` | Lists the English column names of each table, as a cross-check |
-| `crosswalk.R` | Builds the zone crosswalk from Metrô's correspondence sheet, the 2022 census tracts and the 2023 jobs |
+| `crosswalk.R` | Builds the 2007–2017 and 2017–2023 zone crosswalks from Metrô's correspondence sheets, the census tracts of 2010 and 2022, and the jobs of the newer wave |
 | `validate_2023.R` | Checks the 2023 files |
 
 Run the tests with `Rscript -e 'testthat::test_dir("build/tests")'`.
@@ -53,10 +53,13 @@ folder.
 2. Run `Rscript build/run.R` (needs `odsp` installed plus the
    build packages: DBI, RSQLite, dplyr, tidyr, purrr, stringr, janitor, sf,
    readr, vroom, here, cli).
-3. Run `Rscript build/manifest.R` and paste the output into `od_data_manifest()`
+3. Run `Rscript build/crosswalk.R 2007-2017`, which writes
+   `data/crosswalk_2007_2017.csv.gz`. It needs `metro/od_2007/` and
+   `metro/od_2017/` in the raw-input folder.
+4. Run `Rscript build/manifest.R` and paste the output into `od_data_manifest()`
    in `R/cache.R` of the `odsp` repository. `odsp` rejects a download whose md5
    does not match.
-4. Upload the four `data/` files to a Release (`gh release create <tag>
+5. Upload the `data/` files listed under `2017` in `build/manifest.R` to a Release (`gh release create <tag>
    <files>`); the matching survey year gets its own tag.
 
 ## Rebuild 2023
@@ -101,7 +104,7 @@ Rscript build/run_2023.R
 #    data/{zones,districts,cities}_2023.rds
 #    data/tbl_pod_travel_2023.rds, data/geo_pod_travel_2023.rds
 Rscript build/validate_2023.R
-Rscript build/crosswalk.R     # -> data/crosswalk_2017_2023.csv.gz
+Rscript build/crosswalk.R 2017-2023  # -> data/crosswalk_2017_2023.csv.gz
 Rscript build/manifest.R      # paste into od_data_manifest(), as for 2017
 ```
 

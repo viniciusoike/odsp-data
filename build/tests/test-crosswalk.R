@@ -1,10 +1,12 @@
-# Tests for the 2017 <-> 2023 zone crosswalk. Run from the repo root:
+# Tests for the 2007 <-> 2017 and 2017 <-> 2023 zone crosswalks. Run from the
+# repo root:
 #   Rscript -e 'testthat::test_dir("build/tests")'
 #
-# Most check the built artifact, data/crosswalk_2017_2023.csv.gz, so run
-# `Rscript build/crosswalk.R` first. The builder and guard tests at the end
-# run build_crosswalk_2017_2023() and check_crosswalk() directly. The official-sheet test needs the raw
-# inputs (DATA_ROOT) and the totals test needs odsp's 2017 and 2023 tables.
+# Most check the built artifacts, data/crosswalk_*.csv.gz, so run
+# `Rscript build/crosswalk.R` first. The builder and guard tests run
+# build_crosswalk() and check_crosswalk() directly. The official-sheet and 2007
+# tests need the raw inputs (DATA_ROOT), and the totals tests need odsp's 2017
+# and 2023 tables.
 
 `%||%` <- rlang::`%||%`
 source(here::here("build", "raw_dir.R"))
@@ -128,11 +130,11 @@ test_that("the 2017 -> 2023 pairs equal Metrô's official sheet", {
   path <- odsp_raw_dir("2023", "rev_190225", "Corresp2017_2023_190225.xlsx")
   skip_if_not(file.exists(path), "official correspondence sheet not found")
   fw <- forward(read_crosswalk())
-  official <- read_corresp_2023(path)
+  official <- read_corresp(path)
   expect_equal(nrow(official), 527)
   expect_setequal(
     pair_key(fw$code_zone_from, fw$code_zone_to),
-    pair_key(official$code_zone_2017, official$code_zone_2023)
+    pair_key(official$code_zone_from, official$code_zone_to)
   )
 })
 
@@ -228,7 +230,7 @@ test_that("crosswalked hh, pop and jobs keep the source totals", {
 official_sheet <- function() {
   path <- odsp_raw_dir("2023", "rev_190225", "Corresp2017_2023_190225.xlsx")
   skip_if_not(file.exists(path), "official correspondence sheet not found")
-  read_corresp_2023(path)
+  read_corresp(path)
 }
 
 test_that("the builder maps census to weight_pop and jobs to weight_jobs", {
@@ -239,12 +241,13 @@ test_that("the builder maps census to weight_pop and jobs to weight_jobs", {
   census_pop <- tibble::tibble(code_zone = codes, pop = codes)
   jobs_2023 <- tibble::tibble(code_zone = codes, jobs = 1000 - codes)
 
-  xw <- build_crosswalk_2017_2023(
+  xw <- build_crosswalk(
     corresp,
-    zones_2017 = odsp::read_od_zones(2017),
-    zones_2023 = zones_2023,
+    years = c(2017L, 2023L),
+    zones_from = odsp::read_od_zones(2017),
+    zones_to = zones_2023,
     census_pop = census_pop,
-    jobs_2023 = jobs_2023
+    jobs = jobs_2023
   )
   split <- forward(xw)[forward(xw)$relation == "split", ]
   expected <- split |>
@@ -291,4 +294,120 @@ test_that("check_crosswalk() rejects corrupt crosswalks", {
   k <- which(bad_mirror$year_from == 2023L & bad_mirror$relation == "split")[1]
   bad_mirror$relation[k] <- "renumbered"
   expect_error(check_crosswalk(bad_mirror, corresp), "mirror")
+})
+
+test_that("build_crosswalk() rejects a sheet that misses a zone", {
+  corresp <- tibble::tibble(code_zone_from = c(1, 1), code_zone_to = c(1, 2))
+  zones <- \(codes) data.frame(code_zone = codes, name_zone = letters[codes])
+  size <- tibble::tibble(code_zone = 1:3, pop = 1, jobs = 1)
+  build <- \(from, to) {
+    build_crosswalk(
+      corresp,
+      c(2007L, 2017L),
+      zones(from),
+      zones(to),
+      size,
+      size
+    )
+  }
+
+  expect_equal(build(1, 1:2)$weight_pop[1:2], c(0.5, 0.5))
+  expect_error(build(1:2, 1:2), "every source zone")
+  expect_error(build(1, 1:3), "every target zone")
+})
+
+# 2007 <-> 2017 --------------------------------------------------------------
+
+read_crosswalk_2007 <- function() {
+  path <- here::here("data", "crosswalk_2007_2017.csv.gz")
+  skip_if_not(file.exists(path), "data/crosswalk_2007_2017.csv.gz not built")
+  vroom::vroom(path, show_col_types = FALSE)
+}
+
+test_that("the 2007 crosswalk has the columns of the 2017-2023 one", {
+  xw <- read_crosswalk_2007()
+  expect_named(xw, names(read_crosswalk()))
+  expect_equal(nrow(xw), 1034)
+  expect_false(anyNA(xw))
+  expect_setequal(paste(xw$year_from, xw$year_to), c("2007 2017", "2017 2007"))
+})
+
+test_that("the 2007 pairs equal Metrô's official sheet and only split", {
+  path <- path_corresp_2007()
+  skip_if_not(length(path) == 1, "official 2007-2017 sheet not found")
+  xw <- read_crosswalk_2007()
+  expect_silent(check_crosswalk(xw, read_corresp(path)))
+
+  fw <- xw[xw$year_from == 2007, ]
+  expect_setequal(fw$code_zone_from, 1:460)
+  expect_equal(sort(fw$code_zone_to), as.numeric(1:517))
+  expect_equal(
+    as.vector(table(fw$relation)[c("unchanged", "renumbered", "split")]),
+    c(63, 349, 105)
+  )
+  expect_length(unique(fw$code_zone_from[fw$relation == "split"]), 48)
+})
+
+test_that("the 2007 weights are the 2010 census and 2017 jobs shares", {
+  split <- read_crosswalk_2007() |>
+    dplyr::filter(year_from == 2007, relation == "split")
+  census <- census_pop_by_zone(
+    read_census_tracts(2010),
+    odsp::read_od_zones(2017)
+  )
+  table_2017 <- odsp::read_od_table(2017)
+  in_table <- match(split$code_zone_to, table_2017$code_zone)
+
+  expected <- split |>
+    dplyr::mutate(
+      pop = dplyr::coalesce(
+        census$pop[match(code_zone_to, census$code_zone)],
+        0
+      ),
+      jobs = table_2017$jobs[in_table],
+      residents = table_2017$pop[in_table]
+    ) |>
+    dplyr::mutate(
+      pop = pop / sum(pop),
+      jobs = jobs / sum(jobs),
+      residents = residents / sum(residents),
+      .by = code_zone_from
+    )
+  expect_equal(nrow(split), 105)
+  expect_equal(split$weight_pop, expected$pop)
+  expect_equal(split$weight_jobs, expected$jobs)
+
+  # Metrô's 2017 residents are an independent check on the census shares.
+  expect_lt(mean(abs(split$weight_pop - expected$residents)), 0.02)
+})
+
+test_that("2007 and 2017 totals survive the crosswalk", {
+  path <- odsp_raw_dir(
+    "metro",
+    "od_2007",
+    "Tabelas-OD2007",
+    "Tab01_OD2007.xlsx"
+  )
+  skip_if_not(file.exists(path), "Tab01_OD2007.xlsx not found")
+  raw <- readxl::read_excel(
+    path,
+    range = readxl::cell_limits(c(10, 1), c(469, 7)),
+    col_names = c("code_zone", "name", "hh", "fami", "pop", "enrolled", "jobs")
+  )
+  expect_equal(raw$code_zone, 1:460)
+  # Regional totals printed in Metrô's Table 1.
+  expect_equal(round(sum(raw$pop)), 19534620)
+
+  xw <- read_crosswalk_2007()
+  tbl_2017 <- odsp::read_od_table(2017)
+  expect_equal(
+    crosswalk_totals(raw, xw[xw$year_from == 2007, ]),
+    source_totals(raw),
+    tolerance = 1e-9
+  )
+  expect_equal(
+    crosswalk_totals(tbl_2017, xw[xw$year_from == 2017, ]),
+    source_totals(tbl_2017),
+    tolerance = 1e-9
+  )
 })
