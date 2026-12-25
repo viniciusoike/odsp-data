@@ -13,6 +13,8 @@
 
 source(here::here("analysis", "crosswalk-1997-2017", "R", "_common.R"))
 
+n_splits <- as.integer(Sys.getenv("SPLITS", "30"))
+
 zones <- readRDS(out_path("zones.rds"))[["1997"]]
 pairs <- readRDS(out_path("pairs.rds"))[["1997-2007"]]
 points <- readRDS(out_path("points.rds"))[["2007"]]
@@ -35,24 +37,6 @@ records <- points |>
   )
 measures <- unique(records$measure)
 
-score <- function(option, estimate) {
-  return(data.frame(option = option, estimate))
-}
-
-# Official table and municipalities -----------------------------------------
-
-by_code <- function(recode, targets) {
-  res <- lapply(measures, \(m) {
-    dat <- filter(records, measure == m)
-    compare_totals(
-      total_by(dat$w, recode(dat$parent), targets),
-      total_by(dat$w, recode(dat$actual), targets)
-    ) |>
-      mutate(measure = m, .before = 1)
-  })
-  return(bind_rows(res))
-}
-
 muni_of <- \(zone) zones$code_muni[match(zone, codes)]
 
 # Census shares -------------------------------------------------------------
@@ -69,31 +53,14 @@ census_shares <- tracts |>
   summarise(residents = sum(residents), .by = c(in_2007, target)) |>
   mutate(share = residents / sum(residents), .by = in_2007)
 
-by_census <- lapply(measures, \(m) {
-  dat <- filter(records, measure == m)
-  moved <- dat |>
-    summarise(w = sum(w), .by = zone) |>
-    left_join(census_shares, by = c(zone = "in_2007")) |>
-    # Zones without residents in the census keep the official parent.
-    mutate(
-      share = coalesce(share, 1),
-      target = coalesce(target, parent_of(zone))
-    )
-  compare_totals(
-    total_by(moved$w * moved$share, moved$target, codes),
-    total_by(dat$w, dat$actual, codes)
-  ) |>
-    mutate(measure = m, .before = 1)
-})
-
 # Merged areas --------------------------------------------------------------
 
 # Area code of each 1997 zone after joining zones linked by a move of at least
 # `threshold` of either zone, in any measure. The code is the smallest member.
-merge_zones <- function(threshold) {
-  size_actual <- count(records, measure, actual, wt = w, name = "size_actual")
-  size_parent <- count(records, measure, parent, wt = w, name = "size_parent")
-  links <- records |>
+merge_zones <- function(threshold, dat) {
+  size_actual <- count(dat, measure, actual, wt = w, name = "size_actual")
+  size_parent <- count(dat, measure, parent, wt = w, name = "size_parent")
+  links <- dat |>
     filter(actual != parent) |>
     count(measure, parent, actual, wt = w, name = "w") |>
     left_join(size_actual, by = c("measure", "actual")) |>
@@ -108,29 +75,81 @@ merge_zones <- function(threshold) {
       ends <- area[match(c(links$parent[i], links$actual[i]), codes)]
       area[area %in% ends] <- min(ends)
     }
-    if (identical(before, area)) break
+    if (identical(before, area)) {
+      break
+    }
   }
   return(area)
 }
 
 thresholds <- c(0.02, 0.05, 0.10)
-areas <- lapply(thresholds, merge_zones)
-names(areas) <- sprintf("merge moves >= %d%%", 100 * thresholds)
-by_merge <- lapply(names(areas), \(option) {
-  area <- areas[[option]]
-  score(option, by_code(\(zone) area[match(zone, codes)], unique(area)))
-})
+find_areas <- function(dat) {
+  areas <- lapply(thresholds, merge_zones, dat = dat)
+  names(areas) <- sprintf("merge moves >= %d%%", 100 * thresholds)
+  return(areas)
+}
 
-merged_areas <- data.frame(code_zone_1997 = codes, name_zone = zones$name_zone)
-merged_areas[c("area_2pct", "area_5pct", "area_10pct")] <- areas
+# Score ---------------------------------------------------------------------
 
-options_1997 <- bind_rows(
-  score("official", by_code(identity, codes)),
-  score("census", bind_rows(by_census)),
-  by_merge,
-  score("municipality", by_code(muni_of, unique(zones$code_muni)))
-) |>
-  arrange(match(measure, c("residents", "trips", "jobs")))
+score_code <- function(dat, recode) {
+  targets <- unique(recode(codes))
+  res <- compare_totals(
+    total_by(dat$w, recode(dat$parent), targets),
+    total_by(dat$w, recode(dat$actual), targets)
+  )
+  return(res)
+}
+
+score_census <- function(dat) {
+  moved <- dat |>
+    summarise(w = sum(w), .by = zone) |>
+    left_join(census_shares, by = c(zone = "in_2007")) |>
+    # Zones without residents in the census keep the official parent.
+    mutate(
+      share = coalesce(share, 1),
+      target = coalesce(target, parent_of(zone))
+    )
+  res <- compare_totals(
+    total_by(moved$w * moved$share, moved$target, codes),
+    total_by(dat$w, dat$actual, codes)
+  )
+  return(res)
+}
+
+score_options <- function(dat, areas) {
+  res <- lapply(measures, \(m) {
+    d <- filter(dat, measure == m)
+    scores <- c(
+      list(official = score_code(d, identity), census = score_census(d)),
+      lapply(areas, \(area) score_code(d, \(zone) area[match(zone, codes)])),
+      list(municipality = score_code(d, muni_of))
+    )
+    bind_rows(scores, .id = "option") |>
+      mutate(measure = m, .after = option)
+  })
+  return(bind_rows(res))
+}
+
+areas <- find_areas(records)
+in_sample <- score_options(records, areas)
+
+# The merges above are chosen and scored with the same records. Here half of
+# the households choose the merges and the other half score every option.
+set.seed(20261225)
+households <- unique(records$id_dom)
+held_out <- lapply(seq_len(n_splits), \(i) {
+  chosen <- sample(households, length(households) %/% 2)
+  is_train <- records$id_dom %in% chosen
+  score_options(records[!is_train, ], find_areas(records[is_train, ]))
+}) |>
+  bind_rows() |>
+  summarise(
+    across(c(zones, moved_pct, zones_gt_5pct, zones_gt_10pct), mean),
+    .by = c(option, measure)
+  ) |>
+  rename_with(\(x) paste0("heldout_", x), -c(option, measure))
+
+options_1997 <- left_join(in_sample, held_out, by = c("option", "measure"))
 print(options_1997, digits = 3)
 
 for (option in names(areas)) {
@@ -142,6 +161,9 @@ for (option in names(areas)) {
 }
 
 # Outputs -------------------------------------------------------------------
+
+merged_areas <- data.frame(code_zone_1997 = codes, name_zone = zones$name_zone)
+merged_areas[c("area_2pct", "area_5pct", "area_10pct")] <- areas
 
 write_out(options_1997, "options_1997_2007.csv")
 write_out(merged_areas, "merged_areas_1997_2007.csv")

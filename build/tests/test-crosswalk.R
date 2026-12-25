@@ -348,23 +348,37 @@ test_that("the 2007 pairs equal Metrô's official sheet and only split", {
   expect_length(unique(fw$code_zone_from[fw$relation == "split"]), 48)
 })
 
-test_that("the 2007 weights follow the 2010 census and the 2017 jobs", {
+test_that("the 2007 weights are the 2010 census and 2017 jobs shares", {
   split <- read_crosswalk_2007() |>
     dplyr::filter(year_from == 2007, relation == "split")
+  census <- census_pop_by_zone(
+    read_census_tracts(2010),
+    odsp::read_od_zones(2017)
+  )
+  table_2017 <- odsp::read_od_table(2017)
+  in_table <- match(split$code_zone_to, table_2017$code_zone)
 
-  # Zone 344 of 2007 split into 375 to 378, whose 2017 jobs are published.
-  jobs <- odsp::read_od_table(2017)
-  jobs <- jobs$jobs[match(375:378, jobs$code_zone)]
-  zone_344 <- split[split$code_zone_from == 344, ]
-  expect_equal(zone_344$code_zone_to, 375:378)
-  expect_equal(zone_344$weight_jobs, jobs / sum(jobs))
+  expected <- split |>
+    dplyr::mutate(
+      pop = dplyr::coalesce(
+        census$pop[match(code_zone_to, census$code_zone)],
+        0
+      ),
+      jobs = table_2017$jobs[in_table],
+      residents = table_2017$pop[in_table]
+    ) |>
+    dplyr::mutate(
+      pop = pop / sum(pop),
+      jobs = jobs / sum(jobs),
+      residents = residents / sum(residents),
+      .by = code_zone_from
+    )
+  expect_equal(nrow(split), 105)
+  expect_equal(split$weight_pop, expected$pop)
+  expect_equal(split$weight_jobs, expected$jobs)
 
   # Metrô's 2017 residents are an independent check on the census shares.
-  pop <- odsp::read_od_table(2017)[c("code_zone", "pop")]
-  shares <- split |>
-    dplyr::inner_join(pop, by = c(code_zone_to = "code_zone")) |>
-    dplyr::mutate(share = pop / sum(pop), .by = code_zone_from)
-  expect_lt(mean(abs(shares$weight_pop - shares$share)), 0.02)
+  expect_lt(mean(abs(split$weight_pop - expected$residents)), 0.02)
 })
 
 test_that("2007 and 2017 totals survive the crosswalk", {

@@ -46,7 +46,9 @@ zones <- lapply(setNames(waves, waves), read_zones)
 
 # Metrô ships the 1997-2007 correspondence twice: a sheet of 50-row blocks in
 # the 2007 folder and a long table in the 1997 folder. The 2017-2023 analysis
-# already parses the first one.
+# already parses the first one. They differ only in 2007 zone 368, whose 1997
+# zone is 372 in the first sheet and 375 in the second. The analysis uses the
+# first one, and 02 reports what changes with the second.
 pairs_1997 <- read.csv(here::here(
   "analysis",
   "crosswalk-2017-2023",
@@ -119,11 +121,29 @@ read_points <- function(wave) {
   names(records) <- tolower(names(records))
 
   people <- filter(records, !duplicated(id_pess))
+  # Metrô's job totals count the first and the second job of each person.
+  jobs <- bind_rows(
+    select(
+      people,
+      id_dom,
+      zone = zonatra1,
+      x = co_tr1_x,
+      y = co_tr1_y,
+      w = fe_pess
+    ),
+    select(
+      people,
+      id_dom,
+      zone = zonatra2,
+      x = co_tr2_x,
+      y = co_tr2_y,
+      w = fe_pess
+    )
+  )
   points <- bind_rows(
     residents = people |>
       select(id_dom, zone = zona, x = co_dom_x, y = co_dom_y, w = fe_pess),
-    jobs = people |>
-      select(id_dom, zone = zonatra1, x = co_tr1_x, y = co_tr1_y, w = fe_pess),
+    jobs = jobs,
     trips = records |>
       select(id_dom, zone = zona_o, x = co_o_x, y = co_o_y, w = fe_via),
     .id = "measure"

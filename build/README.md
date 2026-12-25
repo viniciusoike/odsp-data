@@ -53,10 +53,13 @@ folder.
 2. Run `Rscript build/run.R` (needs `odsp` installed plus the
    build packages: DBI, RSQLite, dplyr, tidyr, purrr, stringr, janitor, sf,
    readr, vroom, here, cli).
-3. Run `Rscript build/manifest.R` and paste the output into `od_data_manifest()`
+3. Run `Rscript build/crosswalk.R 2007-2017`, which writes
+   `data/crosswalk_2007_2017.csv.gz`. It needs `metro/od_2007/` and
+   `metro/od_2017/` in the raw-input folder.
+4. Run `Rscript build/manifest.R` and paste the output into `od_data_manifest()`
    in `R/cache.R` of the `odsp` repository. `odsp` rejects a download whose md5
    does not match.
-4. Upload the `data/` files listed under `2017` in `build/manifest.R` to a Release (`gh release create <tag>
+5. Upload the `data/` files listed under `2017` in `build/manifest.R` to a Release (`gh release create <tag>
    <files>`); the matching survey year gets its own tag.
 
 ## Rebuild 2023
@@ -101,8 +104,7 @@ Rscript build/run_2023.R
 #    data/{zones,districts,cities}_2023.rds
 #    data/tbl_pod_travel_2023.rds, data/geo_pod_travel_2023.rds
 Rscript build/validate_2023.R
-Rscript build/crosswalk.R     # -> data/crosswalk_2007_2017.csv.gz,
-#    data/crosswalk_2017_2023.csv.gz
+Rscript build/crosswalk.R 2017-2023  # -> data/crosswalk_2017_2023.csv.gz
 Rscript build/manifest.R      # paste into od_data_manifest(), as for 2017
 ```
 

@@ -3,8 +3,8 @@
 # newer zones inside other older zones. This script counts the residents, jobs
 # and trips in those pieces, by comparing the older polygon of each point with
 # the official parent of its zone.
-# Writes correspondence_check.csv, unlisted_pieces.csv, boundary_moves.csv and
-# zone_differences.csv.
+# Writes correspondence_check.csv, unlisted_pieces.csv, boundary_moves.csv,
+# zone_differences.csv and move_sensitivity.csv.
 
 source(here::here("analysis", "crosswalk-1997-2017", "R", "_common.R"))
 
@@ -64,11 +64,16 @@ unlisted_pieces <- lapply(names(pairs), \(name) {
 
 # Adds the official parent and the older zone the point is really in. A point
 # counts as moved when its newer polygon agrees with its zone code, so that a
-# geocoding error is not a move, and when the piece is not a sliver.
-find_moves <- function(dat, name) {
+# geocoding error is not a move, and when the piece is not a sliver. Points
+# outside either map have no polygon to compare, so they never count as moved.
+find_moves <- function(
+  dat,
+  name,
+  official = pairs[[name]]$official,
+  min_share = sliver_share
+) {
   wave <- strsplit(name, "-")[[1]]
-  official <- pairs[[name]]$official
-  real_pieces <- filter(pairs[[name]]$pieces, share >= sliver_share)
+  real_pieces <- filter(pairs[[name]]$pieces, share >= min_share)
   in_old <- dat[[paste0("in_", wave[1])]]
   in_new <- dat[[paste0("in_", wave[2])]]
 
@@ -157,6 +162,39 @@ for (s in sources) {
 boundary_moves <- bind_rows(summaries)
 zone_differences <- bind_rows(differences)
 
+# Sensitivity ---------------------------------------------------------------
+
+# The size of the moves depends on which overlaps count as drawing noise and,
+# for 1997-2007, on which of Metrô's two sheets gives the parent of zone 368.
+rescore <- function(s, min_share, sheet = "official") {
+  old_zones <- zones[[strsplit(s$pair, "-")[[1]][1]]]$code_zone
+  located <- find_moves(s$data, s$pair, pairs[[s$pair]][[sheet]], min_share)
+  res <- lapply(unique(located$measure), \(m) {
+    dat <- filter(located, measure == m)
+    data.frame(
+      pair = s$pair,
+      measure = m,
+      sheet = sheet,
+      min_share,
+      moved_gross_pct = 100 * sum(dat$w[dat$is_moved]) / sum(dat$w),
+      compare_totals(
+        total_by(dat$w, dat$parent, old_zones),
+        total_by(dat$w, dat$actual, old_zones)
+      )
+    )
+  })
+  return(bind_rows(res))
+}
+
+surveys <- Filter(\(s) startsWith(s$source, "OD"), sources)
+move_sensitivity <- bind_rows(
+  lapply(surveys, \(s) {
+    bind_rows(lapply(c(0, 0.005, 0.01, 0.02, 0.05), \(x) rescore(s, x)))
+  }),
+  rescore(surveys[[1]], sliver_share, sheet = "official_long")
+)
+print(move_sensitivity, digits = 3)
+
 print(correspondence_check)
 print(boundary_moves, digits = 3)
 
@@ -166,3 +204,4 @@ write_out(correspondence_check, "correspondence_check.csv")
 write_out(bind_rows(unlisted_pieces), "unlisted_pieces.csv")
 write_out(boundary_moves, "boundary_moves.csv")
 write_out(zone_differences, "zone_differences.csv")
+write_out(move_sensitivity, "move_sensitivity.csv")

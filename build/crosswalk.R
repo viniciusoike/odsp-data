@@ -1,8 +1,9 @@
 # Build the zone crosswalks between consecutive survey waves
 # Run from the odsp-data repo root:
-#   Rscript build/crosswalk.R [out_dir]
+#   Rscript build/crosswalk.R [2007-2017] [2017-2023] [out_dir]
 #
-# Writes two tab-delimited files, like the other .csv.gz artifacts:
+# Builds both pairs unless the call names one, which then needs only the raw
+# files of that pair. Writes two tab-delimited files, like the other .csv.gz artifacts:
 #   data/crosswalk_2007_2017.csv.gz — 517 zone pairs per direction, 1,034 rows
 #   data/crosswalk_2017_2023.csv.gz — 527 zone pairs per direction, 1,054 rows
 #
@@ -319,7 +320,15 @@ if (sys.nframe() == 0L) {
   source(here::here("build", "raw_dir.R"))
 
   args <- commandArgs(trailingOnly = TRUE)
-  out_dir <- if (length(args) >= 1) args[[1]] else here::here("data")
+  pairs <- intersect(args, c("2007-2017", "2017-2023"))
+  out_dir <- setdiff(args, pairs)
+  if (length(pairs) == 0) {
+    pairs <- c("2007-2017", "2017-2023")
+  }
+  if (length(out_dir) == 0) {
+    out_dir <- here::here("data")
+  }
+  stopifnot("one output directory" = length(out_dir) == 1)
 
   dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
@@ -330,29 +339,33 @@ if (sys.nframe() == 0L) {
   }
 
   zones_2017 <- odsp::read_od_zones(2017)
-  zones_2023 <- odsp::read_od_zones(2023)
 
-  cli::cli_h1("2007 <-> 2017 zone crosswalk")
-  build_crosswalk(
-    read_corresp(path_corresp_2007()),
-    years = c(2007L, 2017L),
-    zones_from = read_zone_names_2007(),
-    zones_to = zones_2017,
-    census_pop = census_pop_by_zone(read_census_tracts(2010), zones_2017),
-    jobs = odsp::read_od_table(2017)
-  ) |>
-    write_crosswalk("crosswalk_2007_2017.csv.gz")
+  if ("2007-2017" %in% pairs) {
+    cli::cli_h1("2007 <-> 2017 zone crosswalk")
+    build_crosswalk(
+      read_corresp(path_corresp_2007()),
+      years = c(2007L, 2017L),
+      zones_from = read_zone_names_2007(),
+      zones_to = zones_2017,
+      census_pop = census_pop_by_zone(read_census_tracts(2010), zones_2017),
+      jobs = odsp::read_od_table(2017)
+    ) |>
+      write_crosswalk("crosswalk_2007_2017.csv.gz")
+  }
 
-  cli::cli_h1("2017 <-> 2023 zone crosswalk")
-  build_crosswalk(
-    read_corresp(
-      odsp_raw_dir("2023", "rev_190225", "Corresp2017_2023_190225.xlsx")
-    ),
-    years = c(2017L, 2023L),
-    zones_from = zones_2017,
-    zones_to = zones_2023,
-    census_pop = census_pop_by_zone(read_census_tracts(2022), zones_2023),
-    jobs = odsp::read_od_table(2023)
-  ) |>
-    write_crosswalk("crosswalk_2017_2023.csv.gz")
+  if ("2017-2023" %in% pairs) {
+    cli::cli_h1("2017 <-> 2023 zone crosswalk")
+    zones_2023 <- odsp::read_od_zones(2023)
+    build_crosswalk(
+      read_corresp(
+        odsp_raw_dir("2023", "rev_190225", "Corresp2017_2023_190225.xlsx")
+      ),
+      years = c(2017L, 2023L),
+      zones_from = zones_2017,
+      zones_to = zones_2023,
+      census_pop = census_pop_by_zone(read_census_tracts(2022), zones_2023),
+      jobs = odsp::read_od_table(2023)
+    ) |>
+      write_crosswalk("crosswalk_2017_2023.csv.gz")
+  }
 }
