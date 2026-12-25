@@ -1,0 +1,147 @@
+# 04. Options for the 1997-2007 crosswalk -----------------------------------
+# The 1997-2007 table leaves out moves that matter for single zones (see 02).
+# This script applies each option to the 2007 records and compares the result
+# with the 1997 polygon that holds them:
+#   official    Metrô's table, one parent per 2007 zone
+#   census      split every 2007 zone among the 1997 zones it overlaps, by its
+#               residents in the 2010 census
+#   merge       join 1997 zones that exchange at least t% of their residents,
+#               jobs or trips, and use the official table on the joined areas
+#   municipality  sum to the 39 municipalities
+# No option uses the 1997 records, because they have no coordinates.
+# Writes options_1997_2007.csv and merged_areas_1997_2007.csv.
+
+source(here::here("analysis", "crosswalk-1997-2017", "R", "_common.R"))
+
+zones <- readRDS(out_path("zones.rds"))[["1997"]]
+pairs <- readRDS(out_path("pairs.rds"))[["1997-2007"]]
+points <- readRDS(out_path("points.rds"))[["2007"]]
+tracts <- readRDS(out_path("tracts.rds"))[["2010"]]
+
+codes <- zones$code_zone
+parent_of <- \(zone) pairs$official$old[match(zone, pairs$official$new)]
+real_pieces <- filter(pairs$pieces, share >= sliver_share)
+is_real <- \(old, new) {
+  paste(old, new) %in% paste(real_pieces$old, real_pieces$new)
+}
+
+# Records whose 2007 polygon confirms their zone code, with the 1997 zone they
+# are in. Slivers stay with the official parent.
+records <- points |>
+  filter(!is.na(in_1997), in_2007 %in% zone, in_2007 == zone) |>
+  mutate(
+    parent = parent_of(zone),
+    actual = if_else(is_real(in_1997, zone), in_1997, parent)
+  )
+measures <- unique(records$measure)
+
+score <- function(option, estimate) {
+  return(data.frame(option = option, estimate))
+}
+
+# Official table and municipalities -----------------------------------------
+
+by_code <- function(recode, targets) {
+  res <- lapply(measures, \(m) {
+    dat <- filter(records, measure == m)
+    compare_totals(
+      total_by(dat$w, recode(dat$parent), targets),
+      total_by(dat$w, recode(dat$actual), targets)
+    ) |>
+      mutate(measure = m, .before = 1)
+  })
+  return(bind_rows(res))
+}
+
+muni_of <- \(zone) zones$code_muni[match(zone, codes)]
+
+# Census shares -------------------------------------------------------------
+
+census_shares <- tracts |>
+  filter(!is.na(in_1997), !is.na(in_2007), residents > 0) |>
+  mutate(
+    target = if_else(
+      is_real(in_1997, in_2007),
+      in_1997,
+      parent_of(in_2007)
+    )
+  ) |>
+  summarise(residents = sum(residents), .by = c(in_2007, target)) |>
+  mutate(share = residents / sum(residents), .by = in_2007)
+
+by_census <- lapply(measures, \(m) {
+  dat <- filter(records, measure == m)
+  moved <- dat |>
+    summarise(w = sum(w), .by = zone) |>
+    left_join(census_shares, by = c(zone = "in_2007")) |>
+    # Zones without residents in the census keep the official parent.
+    mutate(
+      share = coalesce(share, 1),
+      target = coalesce(target, parent_of(zone))
+    )
+  compare_totals(
+    total_by(moved$w * moved$share, moved$target, codes),
+    total_by(dat$w, dat$actual, codes)
+  ) |>
+    mutate(measure = m, .before = 1)
+})
+
+# Merged areas --------------------------------------------------------------
+
+# Area code of each 1997 zone after joining zones linked by a move of at least
+# `threshold` of either zone, in any measure. The code is the smallest member.
+merge_zones <- function(threshold) {
+  size_actual <- count(records, measure, actual, wt = w, name = "size_actual")
+  size_parent <- count(records, measure, parent, wt = w, name = "size_parent")
+  links <- records |>
+    filter(actual != parent) |>
+    count(measure, parent, actual, wt = w, name = "w") |>
+    left_join(size_actual, by = c("measure", "actual")) |>
+    left_join(size_parent, by = c("measure", "parent")) |>
+    filter(w / size_actual >= threshold | w / size_parent >= threshold) |>
+    distinct(parent, actual)
+
+  area <- codes
+  repeat {
+    before <- area
+    for (i in seq_len(nrow(links))) {
+      ends <- area[match(c(links$parent[i], links$actual[i]), codes)]
+      area[area %in% ends] <- min(ends)
+    }
+    if (identical(before, area)) break
+  }
+  return(area)
+}
+
+thresholds <- c(0.02, 0.05, 0.10)
+areas <- lapply(thresholds, merge_zones)
+names(areas) <- sprintf("merge moves >= %d%%", 100 * thresholds)
+by_merge <- lapply(names(areas), \(option) {
+  area <- areas[[option]]
+  score(option, by_code(\(zone) area[match(zone, codes)], unique(area)))
+})
+
+merged_areas <- data.frame(code_zone_1997 = codes, name_zone = zones$name_zone)
+merged_areas[c("area_2pct", "area_5pct", "area_10pct")] <- areas
+
+options_1997 <- bind_rows(
+  score("official", by_code(identity, codes)),
+  score("census", bind_rows(by_census)),
+  by_merge,
+  score("municipality", by_code(muni_of, unique(zones$code_muni)))
+) |>
+  arrange(match(measure, c("residents", "trips", "jobs")))
+print(options_1997, digits = 3)
+
+for (option in names(areas)) {
+  size <- table(areas[[option]])
+  cli::cli_inform(
+    "{option}: {length(size)} areas, {sum(size[size > 1])} zones merged, \\
+     largest has {max(size)}."
+  )
+}
+
+# Outputs -------------------------------------------------------------------
+
+write_out(options_1997, "options_1997_2007.csv")
+write_out(merged_areas, "merged_areas_1997_2007.csv")

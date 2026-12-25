@@ -1,0 +1,19 @@
+"option","measure","zones","moved_pct","zones_gt_5pct","zones_gt_10pct","zones_gt_25pct"
+"official","residents",389,1.28540995083733,61,36,16
+"census","residents",389,1.00632720560483,56,30,11
+"merge moves >= 2%","residents",234,0.0107851084201039,0,0,0
+"merge moves >= 5%","residents",287,0.206562535256439,2,0,0
+"merge moves >= 10%","residents",331,0.44957554282803,18,3,0
+"municipality","residents",39,0.196383358269425,1,1,1
+"official","trips",389,1.31500381852354,84,43,18
+"census","trips",389,1.26888052907924,84,43,21
+"merge moves >= 2%","trips",234,0.063051810416331,0,0,0
+"merge moves >= 5%","trips",287,0.2328902550974,1,0,0
+"merge moves >= 10%","trips",331,0.57160686097029,23,2,0
+"municipality","trips",39,0.145595229817623,1,1,0
+"official","jobs",389,1.78340407097023,97,49,17
+"census","jobs",389,2.06938920869875,108,53,20
+"merge moves >= 2%","jobs",234,0.0539693240507842,0,0,0
+"merge moves >= 5%","jobs",287,0.259468530177493,1,0,0
+"merge moves >= 10%","jobs",331,0.573232979908765,27,3,0
+"municipality","jobs",39,0.109361065272645,2,1,0
