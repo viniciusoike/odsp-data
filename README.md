@@ -35,6 +35,7 @@ has the curated tables for 2017.
 | `tbl_pod_travel.rds` | Travel tables by purpose, mode, origin and destination, and travel time |
 | `geo_pod_travel.rds` | Travel tables, with the boundaries on the travel times |
 | `crosswalk_2007_2017.csv.gz` | Links between the 2007 and 2017 zones in both directions, with population and jobs weights |
+| `harmonized_areas_1997_2007.csv.gz` | Area of each 1997 and 2007 zone, for comparing the two years on 287 areas |
 
 [`data-2023`](https://github.com/viniciusoike/odsp-data/releases/tag/data-2023)
 has the same tables for 2023, the 2023 boundaries and the zone crosswalk.

@@ -1,8 +1,8 @@
 # Regenerate the integrity manifest -------------------------------------------
 # Prints the md5 + byte size of each built artifact in data/, grouped by survey
 # year (one GitHub Release per year: data-2017, data-2023). Run after
-# build/run.R, build/run_2023.R or build/crosswalk.R, then paste the result into
-# od_data_manifest() in odsp's R/cache.R. Keep data/, this manifest, and the
+# build/run.R, build/run_2023.R, build/crosswalk.R or build/harmonized_areas.R,
+# then paste the result into od_data_manifest() in odsp's R/cache.R. Keep data/, this manifest, and the
 # matching Release assets in sync: the md5s must match or odsp's downloads fail
 # their integrity check.
 
@@ -12,7 +12,8 @@ files <- list(
     "tbl_pod.csv.gz",
     "geo_pod_travel.rds",
     "tbl_pod_travel.rds",
-    "crosswalk_2007_2017.csv.gz"
+    "crosswalk_2007_2017.csv.gz",
+    "harmonized_areas_1997_2007.csv.gz"
   ),
   `2023` = c(
     "geo_pod_2023.rds",
