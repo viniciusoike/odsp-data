@@ -138,16 +138,25 @@ and limits are listed below.
 The census tracts played no part in choosing the merges, so they give the best
 measure of the error that remains.
 
-| Source | Zones or areas | Residents misplaced (net) | Off by more than 5% | More than 10% | More than 25% |
-|---|---|---|---|---|---|
-| Census 2000, official table | 389 | 1.28% | 65 | 36 | 21 |
-| Census 2000, merged areas | 287 | 0.47% | 20 | 9 | 5 |
-| Census 2010, official table | 389 | 1.25% | 68 | 38 | 18 |
-| Census 2010, merged areas | 287 | 0.50% | 23 | 13 | 3 |
+| Source | Zones or areas | Net error | Residents in another area | Off by more than 5% | More than 10% | More than 25% |
+|---|---|---|---|---|---|---|
+| Census 2000, official table | 389 | 1.28% | 1.52% | 65 | 36 | 21 |
+| Census 2000, merged areas | 287 | 0.47% | 0.53% | 20 | 9 | 5 |
+| Census 2010, official table | 389 | 1.25% | 1.55% | 68 | 38 | 18 |
+| Census 2010, merged areas | 287 | 0.50% | 0.56% | 23 | 13 | 3 |
 
-So about 0.5% of residents stay in the wrong area, and 20 to 23 of the 287 areas
-are still off by more than 5%. Counting every overlap, however thin, gives 0.6%
-and 24 to 27 areas. In the 2000 census the largest gap is between
+The net error is the share of residents that would have to change areas to
+correct the totals. Moves in opposite directions cancel in it and still count in
+the next column. After the merge, 20 to 23 of the 287 areas are off by more than
+5%. Counting every overlap, however thin, gives a net error of 0.6%, 0.8% of
+residents in another area, and 24 to 27 areas.
+
+The test has limits of its own. Each tract counts at a single point, so a tract
+cut by a boundary goes entirely to one side. Both censuses count only residents
+of permanent private homes, and the 2000 map leaves out the rural tracts that
+`geobr` serves separately, with about 87,000 residents of the region.
+
+In the 2000 census the largest gap is between
 Pinheirinho (332) and Miguel Badra (335), with about 10,800 residents. The 2007
 sample puts that move below the 5% cutoff. The error for trips and jobs has no
 such test. On held-out households it is 0.39% for trips and 0.48% for jobs.

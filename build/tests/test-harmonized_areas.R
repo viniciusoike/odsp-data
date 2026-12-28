@@ -66,6 +66,23 @@ test_that("every zone of both years has one area", {
   )
 })
 
+test_that("the file is the reviewed one and the build reproduces it", {
+  # A wrong area in the committed groups can still pass the other checks.
+  # Change this md5 only after rerunning analysis/crosswalk-1997-2017/run.R.
+  file <- "harmonized_areas_1997_2007.csv.gz"
+  md5 <- "22fab412834b58cde6efe102f3538ed6"
+  expect_equal(unname(tools::md5sum(here::here("data", file))), md5)
+
+  out_dir <- withr::local_tempdir()
+  callr::rscript(
+    here::here("build", "harmonized_areas.R"),
+    cmdargs = out_dir,
+    wd = here::here(),
+    show = FALSE
+  )
+  expect_equal(unname(tools::md5sum(file.path(out_dir, file))), md5)
+})
+
 test_that("165 zones of 1997 join 63 areas and 224 stay alone", {
   old <- read_areas() |> dplyr::filter(year == 1997)
   size <- table(old$code_area)

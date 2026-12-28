@@ -181,14 +181,26 @@ test_sets <- c(
 final <- areas[["merge moves >= 5%"]]
 to_area <- \(zone) final[match(zone, codes)]
 
-# `every_overlap` also counts the overlaps under 1% of both zones.
+# `moved_pct` is the net error of the totals. `gross_pct` is the share of
+# residents in another area, before opposite moves cancel. `every_overlap` also
+# counts the overlaps under 1% of both zones.
+score_test <- function(dat, recode) {
+  is_off <- recode(dat$parent) != recode(dat$actual)
+  res <- score_code(dat, recode) |>
+    mutate(
+      gross_pct = 100 * sum(dat$w[is_off]) / sum(dat$w),
+      .after = moved_pct
+    )
+  return(res)
+}
+
 census_test <- lapply(test_sets, \(dat) {
   every_overlap <- mutate(dat, actual = in_1997)
   bind_rows(
-    official = score_code(dat, identity),
-    merged = score_code(dat, to_area),
-    official_every_overlap = score_code(every_overlap, identity),
-    merged_every_overlap = score_code(every_overlap, to_area),
+    official = score_test(dat, identity),
+    merged = score_test(dat, to_area),
+    official_every_overlap = score_test(every_overlap, identity),
+    merged_every_overlap = score_test(every_overlap, to_area),
     .id = "option"
   )
 }) |>

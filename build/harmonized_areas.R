@@ -12,8 +12,10 @@
 # other 224 stay alone. Every zone lies in one area, so totals only need a sum.
 #
 # analysis/crosswalk-1997-2017/ chooses the groups and measures the error that
-# remains. This script reads its committed output, so rerun that analysis first
-# when the method changes.
+# remains. This script reads two committed files, merged_areas_1997_2007.csv from
+# that analysis and correspondence_1997_2007.csv from
+# analysis/crosswalk-2017-2023/. To check the groups against the raw data, run
+# analysis/crosswalk-1997-2017/run.R, which computes them again and compares.
 #
 # Requires: sf, dplyr, vroom, here, cli, and the raw maps of 1997 and 2007.
 

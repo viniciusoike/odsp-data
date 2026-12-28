@@ -59,8 +59,10 @@ folder.
    `metro/od_2017/` in the raw-input folder.
 4. Run `Rscript build/harmonized_areas.R`, which writes
    `data/harmonized_areas_1997_2007.csv.gz`. It needs the maps in
-   `metro/od_1997/` and `metro/od_2007/`, and reads the groups from the output
-   of `analysis/crosswalk-1997-2017/`.
+   `metro/od_1997/` and `metro/od_2007/`. It also reads two committed files:
+   the groups in `analysis/crosswalk-1997-2017/output/` and the 1997–2007
+   correspondence in `analysis/crosswalk-2017-2023/output/`. Run
+   `analysis/crosswalk-1997-2017/run.R` to compute the groups again.
 5. Run `Rscript build/manifest.R` and paste the output into `od_data_manifest()`
    in `R/cache.R` of the `odsp` repository. `odsp` rejects a download whose md5
    does not match.
