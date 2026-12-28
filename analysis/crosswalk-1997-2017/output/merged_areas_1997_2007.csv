@@ -1,0 +1,390 @@
+"code_zone_1997","name_zone","area_2pct","area_5pct","area_10pct"
+1,"Sé",1,1,1
+2,"Parque Dom Pedro",2,2,2
+3,"Praça João Mendes",3,3,3
+4,"Ladeira da Memória",4,4,4
+5,"República",5,5,5
+6,"Santa Efigênia",6,6,6
+7,"Luz",7,7,7
+8,"Brás",2,8,8
+9,"Independência",9,9,9
+10,"Cambuci",10,10,10
+11,"Glicério",10,11,11
+12,"Aclimação",12,12,12
+13,"Liberdade",10,13,13
+14,"Bexiga",14,14,14
+15,"Bela Vista",15,15,15
+16,"Masp",14,16,16
+17,"Consolação",17,17,17
+18,"Santa Cecília",18,18,18
+19,"Bom Retiro",19,19,19
+20,"Canindé",20,20,20
+21,"Pari",21,21,21
+22,"Bresser",22,22,22
+23,"Belenzinho",23,23,23
+24,"Quarta Parada",23,23,23
+25,"Moóca",25,25,25
+26,"ALto da Moóca",26,26,26
+27,"Parque da Moóca",27,27,27
+28,"Vila Independência",28,28,28
+29,"Vila Monumento",28,28,28
+30,"Vila Mariana",30,30,30
+31,"Lins de Vasconcelos",31,31,31
+32,"Paraíso",32,32,32
+33,"Pamplona",33,33,33
+34,"Trianon",34,34,34
+35,"Clínicas",35,35,35
+36,"Pacaembu",36,36,36
+37,"Cardoso de Almeida",37,37,37
+38,"Higienópolis",38,38,38
+39,"Sumaré",39,39,39
+40,"Barra Funda",40,40,40
+41,"Água Branca",41,41,41
+42,"Casa Verde",42,42,42
+43,"Parque Anhembi",42,42,42
+44,"Carandiru",44,44,44
+45,"Tietê",45,45,45
+46,"Vila Guilherme",46,46,46
+47,"Vila Santa Catarina",47,47,47
+48,"Vila Maria",48,48,48
+49,"Jardim Japão",49,49,49
+50,"Parque Novo Mundo",50,50,50
+51,"Parque São Jorge",51,51,51
+52,"Tatuapé",51,51,52
+53,"Água Rasa",53,53,53
+54,"Jardim Anália Franco",54,54,54
+55,"Regente Feijó",55,55,55
+56,"Orfanato",28,28,28
+57,"Quinta Parada",28,28,28
+58,"Ipiranga",30,58,58
+59,"Nazaré",30,59,59
+60,"Jardim Previdência",60,60,60
+61,"Jardim da Saúde",61,61,61
+62,"Santa Cruz",62,62,62
+63,"Bosque da Saúde",63,63,63
+64,"Vila Clementino",64,64,64
+65,"Mirandópolis",65,65,65
+66,"Parque Ibirapuera",66,66,66
+67,"Vila Nova Conceição",67,67,67
+68,"Jardins",68,68,68
+69,"Chácara Itaim",69,69,69
+70,"Jardim Europa",70,70,70
+71,"Jardim Paulistano",71,71,71
+72,"Pinheiros",72,72,72
+73,"Vila Madalena",73,73,73
+74,"Perdizes",74,74,74
+75,"Vila Beatriz",75,75,75
+76,"Pompéia",76,76,76
+77,"Lapa",76,76,76
+78,"Vila Ipojuca",76,78,78
+79,"Santa Marina",41,79,79
+80,"Limão",80,80,80
+81,"Casa Verde Alta",80,81,81
+82,"Parque Peruche",82,82,82
+83,"Santana",42,42,42
+84,"Santa Terezinha",42,84,84
+85,"Jardim São Paulo",42,84,85
+86,"Parada Inglesa",86,86,86
+87,"Vila Medeiros",87,87,87
+88,"Jardim Brasil",87,87,88
+89,"Parque Edu Chaves",89,89,89
+90,"Rod.Presidente Dutra",89,90,90
+91,"Penha",91,91,91
+92,"Cangaíba",89,90,92
+93,"Tiquatira",93,93,93
+94,"Vila Matilde",93,94,94
+95,"Vila California",95,95,95
+96,"Vila Carrão",96,96,96
+97,"Vila Formosa",54,97,97
+98,"Vila Ema",54,98,98
+99,"Linhas Corrente",99,99,99
+100,"Vila Zelina",28,28,100
+101,"Vila Carioca",101,101,101
+102,"São Caetano do Sul",102,102,102
+103,"Moinho Velho",103,103,103
+104,"São João Clímaco",103,103,103
+105,"Boa Vista",102,102,102
+106,"Sacomã",106,106,106
+107,"Vila Moraes",61,107,107
+108,"Parque do Estado",61,107,107
+109,"Miguel Estéfano",61,109,109
+110,"Cidade Vargas",61,107,110
+111,"Planalto Paulista",61,109,109
+112,"Congonhas",112,112,112
+113,"Jabaquara",113,113,113
+114,"Jardim Aeroporto",112,112,112
+115,"Vila Santa Catarina",113,115,115
+116,"Moema",116,116,116
+117,"Bandeirantes",117,117,117
+118,"Campo Belo",118,118,118
+119,"Vieira de Moraes",119,119,119
+120,"Joaquim Nabuco",119,120,120
+121,"Vila Olimpia",121,121,121
+122,"Berrini",122,122,122
+123,"Brooklin",122,122,123
+124,"Vila Cordeiro",122,122,122
+125,"Fazenda Morumbi",125,125,125
+126,"Joquei Clube",125,125,125
+127,"Morumbi",127,127,127
+128,"Real Parque",128,128,128
+129,"Jardim Caxingui",129,129,129
+130,"Alto de Pinheiros",75,130,130
+131,"Cidade Universitária",129,129,131
+132,"Vila Hamburguesa",132,132,132
+133,"Vila Leopoldina",133,133,133
+134,"Jaguaré",134,134,134
+135,"Parque Continental",134,135,135
+136,"Jaguara",136,136,136
+137,"São Domingos",137,137,137
+138,"Jardim Mutinga",138,138,138
+139,"Pirituba",139,139,139
+140,"Vila Zatt",139,139,140
+141,"Freguesia do Ó",141,141,141
+142,"Itaberaba",142,142,142
+143,"Vila Morro Grande",143,143,143
+144,"Brasilândia",144,144,144
+145,"Vila Terezinha",145,145,145
+146,"Cachoeirinha",146,146,146
+147,"Jardim Peri",147,147,147
+148,"Mandaqui",148,148,148
+149,"Horto Florestal",146,146,146
+150,"Tucuruvi",150,150,150
+151,"Tremembé",151,151,151
+152,"Pq Palmas do Tremembé",151,152,152
+153,"Vila Gustavo",153,153,153
+154,"Jaçanã",87,87,154
+155,"Jardim Guapira",155,155,155
+156,"Cohab Jova Real",155,155,155
+157,"Vila Galvão",89,157,157
+158,"Guarulhos",89,90,90
+159,"Eng.Goulart",89,90,90
+160,"Rui Barbosa",89,90,90
+161,"Ermelino Matarazzo",89,90,90
+162,"Ponte Rasa",162,162,162
+163,"Águia de Haia",93,163,163
+164,"Vila Esperança",93,93,93
+165,"Cidade A.E.Carvalho",165,165,165
+166,"Vila Guilhermina",166,166,166
+167,"Artur Alvim",167,167,167
+168,"Cidade Lider",168,168,168
+169,"Aricanduva",169,169,169
+170,"Parque Savoy",169,169,170
+171,"Sapopemba",171,171,171
+172,"Cidade IV Centenário",172,172,172
+173,"Jardim Colorado",173,173,173
+174,"Teotêonio Vilela",174,174,174
+175,"Parque São Lucas",99,99,175
+176,"Parque Sta Madalena",176,176,176
+177,"Utinga",177,177,177
+178,"Vila Gerti",102,178,178
+179,"Santo André",179,179,179
+180,"Rudge Ramos",180,180,180
+181,"Diadema",181,181,181
+182,"Jardim Bom Clima",181,182,182
+183,"Jardim Miriam",181,182,183
+184,"Vila Missionária",184,184,184
+185,"Cupecê",181,185,185
+186,"Campo Grande",186,186,186
+187,"Vila Sabará",187,187,187
+188,"Vila São Pedro",188,188,188
+189,"Jurubatuba",189,189,189
+190,"Chácara Flora",190,190,190
+191,"Santo Amaro",191,191,191
+192,"Vila Miranda",192,192,192
+193,"Granja Julieta",122,122,193
+194,"Paraisópolis",194,194,194
+195,"Jardim Vitória Régia",194,195,195
+196,"Vila Suzana",196,196,196
+197,"Portal do Morumbi",197,197,197
+198,"Vila Sonia",197,197,198
+199,"Jardim Bonfiglioli",129,199,199
+200,"Jardim Maria do Carmo",200,200,200
+201,"Rio Pequeno",201,201,201
+202,"Jardim Adalgiza",201,201,202
+203,"Santo Antonio",201,203,203
+204,"Osasco",201,203,203
+205,"Jardim Piratininga",201,203,205
+206,"Mutinga",138,138,206
+207,"Três Montanhas",138,138,206
+208,"Jaraguá",208,208,208
+209,"Parada de Taipas",209,209,209
+210,"Jardim Damasceno",210,210,210
+211,"Vista Alegre",211,211,211
+212,"Reserva da Cantareira",212,212,212
+213,"ETA Guaraú",146,146,146
+214,"Cantareira",155,155,214
+215,"Jardim das Pedras",155,155,214
+216,"Picanço",216,216,216
+217,"Jardim América",216,217,217
+218,"Parque Buturussu",218,218,218
+219,"Limoeiro",89,90,90
+220,"Vila Jacuí",89,90,90
+221,"São Miguel Paulista",89,90,221
+222,"Cidade Nitro-Operária",89,90,222
+223,"Vila Campanela",223,223,223
+224,"Rio Verde",224,224,224
+225,"Saudade",225,225,225
+226,"Parada XV",226,226,226
+227,"Itaquera",169,227,227
+228,"Santa Marcelina",169,228,228
+229,"Vila Carmosina",169,228,228
+230,"Fazenda Caguaçú",226,230,230
+231,"Parque do Carmo",226,230,230
+232,"Rio Claro",172,172,172
+233,"São Mateus",174,233,233
+234,"Cidade Satélite",234,234,234
+235,"Fazenda da Juta",174,235,235
+236,"Rodolfo Pirani",236,236,236
+237,"Parque das Nações",237,237,237
+238,"Capuava",238,238,238
+239,"Jardim do Estádio",179,179,179
+240,"S. Bernardo do Campo",240,240,240
+241,"Planalto",241,241,241
+242,"Piraporinha",181,181,242
+243,"Eldorado",181,181,243
+244,"Pedreira",181,181,244
+245,"Mar Paulista",184,184,245
+246,"SESC Interlagos",246,246,246
+247,"Rio Bonito",187,187,247
+248,"Parque Interlagos",248,248,248
+249,"Jardim Represa",187,187,247
+250,"Vila Socorro",250,250,250
+251,"Guarapiranga",251,251,251
+252,"Centro Empresarial",252,252,252
+253,"Jardim Angela",253,253,253
+254,"Jardim São Luis",252,252,254
+255,"Capão Redondo",255,255,255
+256,"Parque Arariba",196,256,256
+257,"Jardim Umarizal",196,256,257
+258,"Pirajussara",196,258,258
+259,"Jardim Mitsutani",196,259,259
+260,"Taboão",196,258,260
+261,"Parque Pinheiros",196,258,260
+262,"Jardim Cambará",262,262,262
+263,"Jardim João XXIII",263,263,263
+264,"Raposo Tavares",264,264,264
+265,"Jardim das Flores",201,265,265
+266,"Jardim Veloso",201,203,266
+267,"Carapicuiba",267,267,267
+268,"Tamboré",268,268,268
+269,"Aphaville",268,268,268
+270,"Parque Morro Doce",270,270,270
+271,"Anhanguera",270,270,270
+272,"Perus",208,208,272
+273,"Melhoramentos",273,273,273
+274,"Paiva Castro",274,274,274
+275,"Morro dos Macacos",275,275,275
+276,"Estr.de Nazaré Paulista",276,276,276
+277,"Cumbica",89,90,90
+278,"Pimentas",89,90,90
+279,"Jardim Helena",279,279,279
+280,"Jardim Romano",280,280,280
+281,"Vila Curuçá",281,281,281
+282,"Itaim Paulista",282,282,282
+283,"Jardim das Oliveiras",283,283,283
+284,"Jardim Robru",283,284,284
+285,"Fazenda Itaim",283,285,285
+286,"Lageado",286,286,286
+287,"Bandeirantes",286,287,287
+288,"Santos Dumont",288,288,288
+289,"José Bonifácio",226,230,289
+290,"Guaianazes",290,290,290
+291,"Juscelino Kubitschek",290,290,291
+292,"Gleba do Pessêgo",226,230,292
+293,"Cidade Tiradentes",293,293,293
+294,"Iguatemi",294,294,294
+295,"Terceira Divisão",294,294,294
+296,"Parque São Rafael",296,296,296
+297,"Mauá",238,297,297
+298,"Parque do Pedroso",298,298,298
+299,"Demarchi",181,299,299
+300,"Resesrvatório Billings",181,299,299
+301,"Cocaia",301,301,301
+302,"Grajaú",301,301,301
+303,"Jardim Presidente",303,303,303
+304,"Jardim Capela",304,304,304
+305,"Riviera",304,304,305
+306,"M' Boi Mirim",306,306,306
+307,"Adventista",255,307,307
+308,"Parque Fernanda",308,308,308
+309,"Santo Eduardo",308,309,309
+310,"Embu",308,309,309
+311,"Ressaca",308,309,309
+312,"Granja Viana",201,265,312
+313,"Aldeia da Carapicuiba",267,267,313
+314,"Ribeirão das Pombas",314,314,314
+315,"Jardim Silveira",315,315,315
+316,"Jandira",315,316,316
+317,"Quitaúna",315,315,315
+318,"Ribeirão Itaqui",315,318,318
+319,"Barueri",315,319,319
+320,"Jardim Belval",320,320,320
+321,"Santana do Parnaíba",315,321,321
+322,"Cajamar",315,322,322
+323,"Santa Inês",323,323,323
+324,"Caieiras",273,273,273
+325,"Franco da Rocha",325,325,325
+326,"Mairiporã",326,326,326
+327,"Arujazinho",327,327,327
+328,"Arujá",327,327,327
+329,"Bonsucesso",329,329,329
+330,"Fazenda Velha",330,330,330
+331,"Itaquaquecetuba",331,331,331
+332,"Pinheirinho",332,332,332
+333,"Jd. Graziella",332,332,333
+334,"Poá",334,334,334
+335,"Miguel Badra",335,335,335
+336,"Ferraz de Vasconcelos",288,288,336
+337,"Jardim São José",334,334,337
+338,"Suzano",338,338,338
+339,"Jundiapeba",339,339,339
+340,"Paiol Velho",340,340,340
+341,"Ouro Fino",338,338,338
+342,"Vista Alegre",238,297,297
+343,"Jardim Santa Luzia",343,343,343
+344,"Ouro Fino Paulista",343,343,344
+345,"Ribeirão Pires",343,345,345
+346,"Riacho Grande",181,299,346
+347,"Bororé",301,301,301
+348,"Parelheiros",348,348,348
+349,"Jaceguava",348,348,348
+350,"Embu Guaçu",348,348,348
+351,"Itapecerica da Serra",351,351,351
+352,"Jardim Petrópolis",352,352,352
+353,"Embu-Mirim",353,353,353
+354,"Capueira",354,354,354
+355,"Cotia",355,355,355
+356,"Itapevi",356,356,356
+357,"Pirapora do Bom Jesus",357,357,357
+358,"Anhanguera",315,322,358
+359,"Cristais",359,359,359
+360,"Sete Voltas",360,360,360
+361,"Francisco Morato",361,361,361
+362,"Cascatas",362,362,362
+363,"Juqueri",363,363,363
+364,"Colinas",326,326,326
+365,"Pirucaia",326,326,326
+366,"Vasconcelândia",366,366,366
+367,"Jaguari",367,367,367
+368,"Santa Isabel",367,367,367
+369,"Itapeti",369,369,369
+370,"Guararema",370,370,370
+371,"Brás Cubas",371,371,371
+372,"Mogi das Cruzes",369,369,369
+373,"César de Souza",369,369,373
+374,"Sabaúna",369,369,373
+375,"Reservatório de Jundiaí",369,369,369
+376,"Biritiba Mirim",376,376,376
+377,"Salesópolis",377,377,377
+378,"Parque Sete Pontes",378,378,378
+379,"Rio Grande da Serra",379,379,379
+380,"Paranapiacaba",380,380,380
+381,"Caminho do Mar",181,299,346
+382,"Marsilac",382,382,382
+383,"Cipó",383,383,383
+384,"São Lourenço da Serra",384,384,384
+385,"Juquitiba",385,385,385
+386,"Caucaia",386,386,386
+387,"Caucaia do Alto",387,387,387
+388,"Vargem Gde Paulista",356,388,388
+389,"Quatro Encruzilhadas",356,388,388

@@ -11,7 +11,8 @@ files <- list(
     "geo_pod.rds",
     "tbl_pod.csv.gz",
     "geo_pod_travel.rds",
-    "tbl_pod_travel.rds"
+    "tbl_pod_travel.rds",
+    "crosswalk_2007_2017.csv.gz"
   ),
   `2023` = c(
     "geo_pod_2023.rds",

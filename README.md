@@ -34,6 +34,7 @@ has the curated tables for 2017.
 | `geo_pod.rds` | Zone tables with the zone boundaries (`sf`) |
 | `tbl_pod_travel.rds` | Travel tables by purpose, mode, origin and destination, and travel time |
 | `geo_pod_travel.rds` | Travel tables, with the boundaries on the travel times |
+| `crosswalk_2007_2017.csv.gz` | Links between the 2007 and 2017 zones in both directions, with population and jobs weights |
 
 [`data-2023`](https://github.com/viniciusoike/odsp-data/releases/tag/data-2023)
 has the same tables for 2023, the 2023 boundaries and the zone crosswalk.
@@ -71,8 +72,8 @@ explains the limits of the survey data, such as the change in trip weights.
 - `data/` has the files of the `data-2017` and `data-2023` releases.
 - `build/` has the scripts that produce them. Its [README](build/README.md)
   explains how to rebuild the files.
-- `analysis/` has the panel, the study behind the crosswalk weights and a test of
-  how comparable the two waves are.
+- `analysis/` has the panel, the studies behind the crosswalk weights and a test
+  of how comparable the 2017 and 2023 waves are.
 
 ## Source
 
