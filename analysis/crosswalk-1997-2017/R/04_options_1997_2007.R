@@ -9,7 +9,10 @@
 #               jobs or trips, and use the official table on the joined areas
 #   municipality  sum to the 39 municipalities
 # No option uses the 1997 records, because they have no coordinates.
-# Writes options_1997_2007.csv and merged_areas_1997_2007.csv.
+# build/harmonized_areas.R serves the 5% merge. The census tracts, which play no
+# part in choosing the merges, test it again.
+# Writes options_1997_2007.csv, merged_areas_1997_2007.csv,
+# census_test_1997_2007.csv and area_differences_1997_2007.csv.
 
 source(here::here("analysis", "crosswalk-1997-2017", "R", "_common.R"))
 
@@ -18,7 +21,8 @@ n_splits <- as.integer(Sys.getenv("SPLITS", "30"))
 zones <- readRDS(out_path("zones.rds"))[["1997"]]
 pairs <- readRDS(out_path("pairs.rds"))[["1997-2007"]]
 points <- readRDS(out_path("points.rds"))[["2007"]]
-tracts <- readRDS(out_path("tracts.rds"))[["2010"]]
+census <- readRDS(out_path("tracts.rds"))
+tracts <- census[["2010"]]
 
 codes <- zones$code_zone
 parent_of <- \(zone) pairs$official$old[match(zone, pairs$official$new)]
@@ -160,6 +164,67 @@ for (option in names(areas)) {
   )
 }
 
+# Test of the 5% merge with the census --------------------------------------
+
+test_sets <- c(
+  list("OD 2007" = filter(records, measure == "residents")),
+  lapply(setNames(census, paste("Census", names(census))), \(dat) {
+    dat |>
+      filter(!is.na(in_1997), !is.na(in_2007), residents > 0) |>
+      mutate(
+        w = residents,
+        parent = parent_of(in_2007),
+        actual = if_else(is_real(in_1997, in_2007), in_1997, parent)
+      )
+  })
+)
+final <- areas[["merge moves >= 5%"]]
+to_area <- \(zone) final[match(zone, codes)]
+
+# `moved_pct` is the net error of the totals. `gross_pct` is the share of
+# residents in another area, before opposite moves cancel. `every_overlap` also
+# counts the overlaps under 1% of both zones.
+score_test <- function(dat, recode) {
+  is_off <- recode(dat$parent) != recode(dat$actual)
+  res <- score_code(dat, recode) |>
+    mutate(
+      gross_pct = 100 * sum(dat$w[is_off]) / sum(dat$w),
+      .after = moved_pct
+    )
+  return(res)
+}
+
+census_test <- lapply(test_sets, \(dat) {
+  every_overlap <- mutate(dat, actual = in_1997)
+  bind_rows(
+    official = score_test(dat, identity),
+    merged = score_test(dat, to_area),
+    official_every_overlap = score_test(every_overlap, identity),
+    merged_every_overlap = score_test(every_overlap, to_area),
+    .id = "option"
+  )
+}) |>
+  bind_rows(.id = "source")
+print(census_test, digits = 3)
+
+area_differences <- lapply(test_sets, \(dat) {
+  area_codes <- unique(final)
+  data.frame(
+    code_area = area_codes,
+    zones_1997 = as.vector(table(final)[as.character(area_codes)]),
+    name_zone = zones$name_zone[match(area_codes, codes)],
+    official = total_by(dat$w, to_area(dat$parent), area_codes),
+    actual = total_by(dat$w, to_area(dat$actual), area_codes)
+  )
+}) |>
+  bind_rows(.id = "source") |>
+  mutate(
+    difference = official - actual,
+    difference_pct = if_else(actual > 0, 100 * difference / actual, NA)
+  ) |>
+  filter(difference != 0) |>
+  arrange(source, desc(abs(difference)))
+
 # Outputs -------------------------------------------------------------------
 
 merged_areas <- data.frame(code_zone_1997 = codes, name_zone = zones$name_zone)
@@ -167,3 +232,5 @@ merged_areas[c("area_2pct", "area_5pct", "area_10pct")] <- areas
 
 write_out(options_1997, "options_1997_2007.csv")
 write_out(merged_areas, "merged_areas_1997_2007.csv")
+write_out(census_test, "census_test_1997_2007.csv")
+write_out(area_differences, "area_differences_1997_2007.csv")

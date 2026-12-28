@@ -34,6 +34,7 @@ publishes.
 | `shapes_2023.R` | Builds the zone, district and municipality boundaries |
 | `standard_names_2023.R` | Lists the English column names of each table, as a cross-check |
 | `crosswalk.R` | Builds the 2007–2017 and 2017–2023 zone crosswalks from Metrô's correspondence sheets, the census tracts of 2010 and 2022, and the jobs of the newer wave |
+| `harmonized_areas.R` | Joins the 1997 zones whose boundaries moved into the areas that compare 1997 with 2007 |
 | `validate_2023.R` | Checks the 2023 files |
 
 Run the tests with `Rscript -e 'testthat::test_dir("build/tests")'`.
@@ -56,10 +57,16 @@ folder.
 3. Run `Rscript build/crosswalk.R 2007-2017`, which writes
    `data/crosswalk_2007_2017.csv.gz`. It needs `metro/od_2007/` and
    `metro/od_2017/` in the raw-input folder.
-4. Run `Rscript build/manifest.R` and paste the output into `od_data_manifest()`
+4. Run `Rscript build/harmonized_areas.R`, which writes
+   `data/harmonized_areas_1997_2007.csv.gz`. It needs the maps in
+   `metro/od_1997/` and `metro/od_2007/`. It also reads two committed files:
+   the groups in `analysis/crosswalk-1997-2017/output/` and the 1997–2007
+   correspondence in `analysis/crosswalk-2017-2023/output/`. Run
+   `analysis/crosswalk-1997-2017/run.R` to compute the groups again.
+5. Run `Rscript build/manifest.R` and paste the output into `od_data_manifest()`
    in `R/cache.R` of the `odsp` repository. `odsp` rejects a download whose md5
    does not match.
-5. Upload the `data/` files listed under `2017` in `build/manifest.R` to a Release (`gh release create <tag>
+6. Upload the `data/` files listed under `2017` in `build/manifest.R` to a Release (`gh release create <tag>
    <files>`); the matching survey year gets its own tag.
 
 ## Rebuild 2023

@@ -8,7 +8,10 @@ compare the 1997, 2007 and 2017 surveys.
   `build/crosswalk.R` builds `data/crosswalk_2007_2017.csv.gz` from it.
 - **1997–2007:** the official table misplaces 1.6% of residents and 1.8% of
   trips, and 61 of the 389 zones of 1997 are off by more than 5% in residents.
-  No crosswalk is published for this pair.
+  The two years are compared on 287 areas instead, which join zones that
+  exchanged 5% or more of their residents, trips or jobs. 165 of the 389 zones
+  lose their own detail. `build/harmonized_areas.R` builds
+  `data/harmonized_areas_1997_2007.csv.gz`.
 
 These numbers treat overlaps under 1% of both zones as drawing noise. The
 section on sensitivity shows how they change with that assumption.
@@ -119,7 +122,45 @@ misplaced fall from 1.31% to 0.37% on held-out households. Some merged areas
 stay off by more than 5%. `output/merged_areas_1997_2007.csv` has the area of
 each zone under the three thresholds.
 
-The 1997 records have no coordinates. Nothing here tests the 1997 data itself.
+### The 5% merge
+
+The 5% merge is the one in `data/harmonized_areas_1997_2007.csv.gz`. Its costs
+and limits are listed below.
+
+- 165 of the 389 zones of 1997 join 63 areas, with 2 to 12 zones each. Those
+  areas hold 49% of the 2007 residents. The other 224 zones keep their detail.
+- Each merged area is contiguous. Eight of them cross a municipal border, so the
+  areas do not add up to municipalities.
+- **The method cannot be tested on the 1997 data.** The 1997 records have no
+  coordinates, so nothing shows where they are on the 2007 map. Every test here
+  uses other data: the 2007 records and the census tracts of 2000 and 2010.
+
+The census tracts played no part in choosing the merges, so they give the best
+measure of the error that remains.
+
+| Source | Zones or areas | Net error | Residents in another area | Off by more than 5% | More than 10% | More than 25% |
+|---|---|---|---|---|---|---|
+| Census 2000, official table | 389 | 1.28% | 1.52% | 65 | 36 | 21 |
+| Census 2000, merged areas | 287 | 0.47% | 0.53% | 20 | 9 | 5 |
+| Census 2010, official table | 389 | 1.25% | 1.55% | 68 | 38 | 18 |
+| Census 2010, merged areas | 287 | 0.50% | 0.56% | 23 | 13 | 3 |
+
+The net error is the share of residents that would have to change areas to
+correct the totals. Moves in opposite directions cancel in it and still count in
+the next column. After the merge, 20 to 23 of the 287 areas are off by more than
+5%. Counting every overlap, however thin, gives a net error of 0.6%, 0.8% of
+residents in another area, and 24 to 27 areas.
+
+The test has limits of its own. Each tract counts at a single point, so a tract
+cut by a boundary goes entirely to one side. Both censuses count only residents
+of permanent private homes, and the 2000 map leaves out the rural tracts that
+`geobr` serves separately, with about 87,000 residents of the region.
+
+In the 2000 census the largest gap is between
+Pinheirinho (332) and Miguel Badra (335), with about 10,800 residents. The 2007
+sample puts that move below the 5% cutoff. The error for trips and jobs has no
+such test. On held-out households it is 0.39% for trips and 0.48% for jobs.
+`output/area_differences_1997_2007.csv` lists the areas with a gap.
 
 ## Running
 

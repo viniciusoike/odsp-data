@@ -93,6 +93,36 @@ test_that("only merged areas reduce the 1997-2007 differences", {
   expect_gt(held_out_off[residents$option == "merge moves >= 5%"], 10)
 })
 
+test_that("the census confirms the 5% merge and shows what remains", {
+  dat <- out("census_test_1997_2007.csv")
+  dat <- dat[startsWith(dat$source, "Census"), ]
+  official <- dat[dat$option == "official", ]
+  merged <- dat[dat$option == "merged", ]
+  expect_equal(official$zones_gt_5pct, c(65, 68))
+  expect_equal(merged$zones_gt_5pct, c(20, 23))
+  expect_equal(round(merged$moved_pct, 2), c(0.47, 0.50))
+  expect_equal(round(merged$gross_pct, 2), c(0.53, 0.56))
+
+  # A move takes from one area what it gives to another.
+  gaps <- out("area_differences_1997_2007.csv")
+  net <- tapply(gaps$difference, gaps$source, sum)
+  expect_true(all(abs(net) < 1e-3))
+})
+
+test_that("the published areas are the groups of this analysis", {
+  # run.R computes the groups again before this test.
+  groups <- out("merged_areas_1997_2007.csv")
+  areas <- vroom::vroom(
+    here::here("data", "harmonized_areas_1997_2007.csv.gz"),
+    show_col_types = FALSE
+  )
+  areas <- areas[areas$year == 1997, ]
+  expect_equal(
+    areas$code_area[match(groups$code_zone_1997, areas$code_zone)],
+    groups$area_5pct
+  )
+})
+
 test_that("census shares do not beat the official table on held-out homes", {
   dat <- out("options_1997_2007.csv")
   zones_off <- \(option) dat$heldout_zones_gt_5pct[dat$option == option]
